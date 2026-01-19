@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+    <title>专业版四种倾向深度测评系统 (PAS-4T)</title>
+    <!-- 引入 Chart.js 用于生成专业图表 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #1e40af;
+            --background: #f3f4f6;
+            --surface: #ffffff;
+            --text-main: #1f2937;
+            --text-light: #6b7280;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background-color: var(--background);
+            color: var(--text-main);
+            line-height: 1.6;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--surface);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            margin: 20px;
+            padding: 40px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 标题区 */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 20px;
+        }
+
+        h1 { margin: 0; color: var(--primary); font-size: 24px; }
+        .subtitle { color: var(--text-light); font-size: 14px; margin-top: 5px; }
+
+        /* 进度条 */
+        .progress-container {
+            width: 100%;
+            background-color: #e5e7eb;
+            height: 6px;
+            border-radius: 3px;
+            margin-bottom: 30px;
+            display: none; /* 初始隐藏 */
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 3px;
+        }
+
+        /* 页面切换逻辑 */
+        .page { display: none; animation: fadeIn 0.5s; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 问题卡片 */
+        .question-card h3 { font-size: 18px; margin-bottom: 15px; }
+        .scenario-tag {
+            display: inline-block;
+            background: #dbeafe;
+            color: var(--secondary);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #f9fafb;
+            border: 1px solid #d1d5db;
+            padding: 15px;
+            text-align: left;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 15px;
+        }
+
+        .option-btn:hover { background: #eff6ff; border-color: var(--primary); }
+        .option-btn.selected { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* 按钮与控制 */
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 20px;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        .btn:hover { background-color: var(--secondary); }
+        .btn:disabled { background-color: #9ca3af; cursor: not-allowed; }
+
+        /* 结果报告页 */
+        .result-dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        @media (max-width: 600px) { .result-dashboard { grid-template-columns: 1fr; } }
+
+        .metric-box {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+        .metric-title { font-size: 12px; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px; }
+        .metric-value { font-size: 24px; font-weight: bold; margin: 5px 0; }
+        .metric-desc { font-size: 13px; color: var(--text-main); }
+        
+        .type-badge {
+            background: var(--primary); color: white; padding: 5px 15px; 
+            border-radius: 20px; font-size: 14px; vertical-align: middle; margin-left: 10px;
+        }
+
+        .analysis-section { margin-top: 30px; }
+        .analysis-item { margin-bottom: 20px; padding: 15px; background: white; border: 1px solid #e5e7eb; border-radius: 8px; }
+        .analysis-item h4 { margin: 0 0 10px 0; color: var(--secondary); display: flex; align-items: center; }
+        .risk-alert { color: var(--danger); font-weight: bold; }
+        
+        .chart-container { position: relative; height: 300px; width: 100%; }
+        /* === 新增：理论页面样式 === */
+        .theory-hero {
+            background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border-left: 5px solid var(--primary);
+        }
+
+        .theory-hero h2 { margin-top: 0; color: var(--secondary); }
+
+        /* 核心概念：内外期望 */
+        .concept-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .concept-box {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px dashed #cbd5e1;
+        }
+        .concept-box strong { color: var(--primary); display: block; margin-bottom: 5px; }
+
+        /* 四象限矩阵可视化 */
+        .matrix-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        .matrix-quadrant {
+            padding: 20px;
+            border-radius: 8px;
+            color: white;
+            transition: transform 0.2s;
+        }
+        .matrix-quadrant:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .mq-upholder { background: #2563eb; } /* Upholder Color */
+        .mq-obliger { background: #10b981; }  /* Obliger Color */
+        .mq-questioner { background: #f59e0b; } /* Questioner Color */
+        .mq-rebel { background: #ef4444; }    /* Rebel Color */
+
+        /* 详细介绍卡片 */
+        .type-detail-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+        .type-detail-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 6px; height: 100%;
+        }
+        .td-upholder::before { background: #2563eb; }
+        .td-obliger::before { background: #10b981; }
+        .td-questioner::before { background: #f59e0b; }
+        .td-rebel::before { background: #ef4444; }
+
+        .type-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .type-title { font-size: 20px; font-weight: bold; color: var(--text-main); }
+        .type-motto { font-style: italic; color: #6b7280; font-size: 14px; }
+
+        .trait-list { padding-left: 20px; margin: 10px 0; color: #4b5563; }
+        .trait-list li { margin-bottom: 5px; }
+
+        /* 响应式调整 */
+        @media (max-width: 600px) {
+            .concept-grid, .matrix-container { grid-template-columns: 1fr; }
+        }
+        /* === 新增：详细报告卡片样式 === */
+        .report-container {
+            background: #ffffff;
+            border-radius: 12px;
+            margin-top: 30px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .report-header {
+            background: linear-gradient(to right, #f8fafc, #fff);
+            padding: 25px;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .report-section {
+            padding: 25px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .report-section:last-child { border-bottom: none; }
+
+        .report-section h3 {
+            color: var(--secondary);
+            font-size: 18px;
+            margin-top: 0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+        .report-section h3::before {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 24px;
+            background: var(--primary);
+            margin-right: 12px;
+            border-radius: 3px;
+        }
+
+        /* 策略卡片网格系统 */
+        .strategy-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 600px) { .strategy-grid { grid-template-columns: 1fr; } }
+
+        .strategy-card {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #cbd5e1;
+        }
+        .strategy-card h4 { margin: 0 0 8px 0; color: var(--text-main); font-size: 15px; }
+        .strategy-card p { margin: 0; font-size: 13px; color: #475569; }
+
+        /* 不同类型的卡片颜色 */
+        .strategy-card.work { border-left-color: #3b82f6; } /* 蓝-工作 */
+        .strategy-card.life { border-left-color: #10b981; } /* 绿-生活 */
+        .strategy-card.social { border-left-color: #f59e0b; } /* 黄-社交 */
+        .strategy-card.trap { border-left-color: #ef4444; background: #fef2f2; } /* 红-警示 */
+        /* === 打印专用样式 === */
+        @media print {
+        body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .btn, header, #theoryPage, .result-dashboard { display: none !important; }
+        /* 只打印核心报告和图表 */
+        #detailedReport, .chart-container { display: block !important; }
+        .container { box-shadow: none; border: none; width: 100%; max-width: 100%; margin: 0; padding: 0; }
+        h2 { page-break-before: always; } /* 确保报告标题另起一页 */
+}
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>性格维度与行为倾向专业测评 (PAS-4T)</h1>
+        <div class="subtitle">v2.0 Professional Edition | 基于情境判断与动机归因理论</div>
+    </header>
+
+    <div class="progress-container" id="progressContainer">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+<!-- Page 1: Introduction -->
+    <div id="introPage" class="page active">
+        <div style="padding: 20px; background: #eff6ff; border-radius: 8px; margin-bottom: 20px;">
+            <p><strong>⚠️ 测评说明：</strong></p>
+            <p>本测评不同于娱乐心理测试，旨在评估您在应对<b>外在期望</b>（工作、他人请求）与<b>内在期望</b>（自我目标、价值观）时的底层心理机制。</p>
+            <ul style="font-size: 14px; color: #4b5563;">
+                <li>共 12 道情境判断题</li>
+                <li>请根据您的<b>本能反应</b>而非“理想情况”作答</li>
+                <li>系统将生成包含雷达图与风险预警的详细报告</li>
+            </ul>
+        </div>
+        <!-- 只有这一个按钮 -->
+        <button class="btn" onclick="quiz.start()">开始专业测评</button>
+        
+        <!-- 如果您希望用户在测之前就能看理论，可以保留下面这行；如果不希望，请删除下面这行 -->
+        <div style="text-align:center; margin-top:15px;">
+            <a href="#" onclick="quiz.showTheoryFromIntro()" style="color:#6b7280; font-size:14px; text-decoration:underline;">先了解一下四种倾向理论？</a>
+        </div>
+    </div>
+
+    <!-- Page 2: Quiz -->
+    <div id="quizPage" class="page">
+        <div id="questionContainer">
+            <!-- 问题将通过JS动态插入 -->
+        </div>
+        <button id="nextBtn" class="btn" onclick="quiz.next()" disabled>下一题</button>
+    </div>
+
+    <!-- Page 3: Loading -->
+    <div id="loadingPage" class="page" style="text-align: center; padding: 50px;">
+        <div style="font-size: 20px; margin-bottom: 20px;">正在运行多维回归分析算法...</div>
+        <div style="color: var(--text-light);">校准情境因子... 计算叛逆指数... 生成可视化图表...</div>
+    </div>
+
+    <!-- Page 4: Results -->
+    <div id="resultPage" class="page">
+        <!-- 顶部标题区 -->
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h2 style="margin:0;">诊断结果：<span id="finalType" style="color: var(--primary);"></span></h2>
+        </div>
+
+        <!-- 仪表盘区 -->
+        <div class="result-dashboard">
+            <!-- 左侧雷达图 -->
+            <div class="chart-container">
+                <canvas id="radarChart"></canvas>
+            </div>
+            
+            <!-- 右侧分数指标 -->
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <div class="metric-box">
+                    <div class="metric-title">外在响应度 (Outer Responsiveness)</div>
+                    <div class="metric-value" id="scoreOuter">0/100</div>
+                    <div class="metric-desc">您对他人要求、截止日期、社会规则的敏感与服从程度。</div>
+                </div>
+                <div class="metric-box" style="border-color: var(--success);">
+                    <div class="metric-title">内在自驱力 (Inner Self-Direction)</div>
+                    <div class="metric-value" id="scoreInner">0/100</div>
+                    <div class="metric-desc">您对自我目标、逻辑自洽、个人价值观的坚持程度。</div>
+                </div>
+                <div class="metric-box" id="riskBox" style="border-color: var(--danger); background: #fef2f2; display:none;">
+                    <div class="metric-title" style="color: var(--danger);">⚠️ 叛逆/倦怠风险预警</div>
+                    <div class="metric-value" id="riskScore" style="color: var(--danger);">HIGH</div>
+                    <div class="metric-desc">检测到极高的“压抑-爆发”风险。</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 详细报告容器 (由JS填充) -->
+        <div id="detailedReport" class="report-container" style="display:none;"></div>
+
+        <!-- 核心操作栏 (统一整合在这里) -->
+        <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #e5e7eb;">
+            <p style="text-align:center; color:#6b7280; font-size:14px; margin-bottom:15px;">您现在的操作选项：</p>
+            
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <!-- 按钮1: 打印保存 -->
+                <button class="btn" onclick="window.print()" style="flex:1; background-color: #4b5563; margin-top:0;">
+                    🖨️ 保存报告
+                </button>
+                
+                <!-- 按钮2: 查看理论 -->
+                <button class="btn" onclick="quiz.showTheory()" style="flex:1; background-color: white; color: var(--primary); border: 2px solid var(--primary); margin-top:0;">
+                    📖 深度解读
+                </button>
+                
+                <!-- 按钮3: 重新测试 -->
+                <button class="btn" onclick="location.reload()" style="flex:1; margin-top:0;">
+                    🔄 重新测评
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- Page 5: Theory Knowledge Base -->
+    <div id="theoryPage" class="page">
+        <button class="btn" onclick="quiz.backToResult()" style="width: auto; margin-bottom: 20px; background: #9ca3af; padding: 8px 15px; font-size: 14px;">← 返回测评结果</button>
+
+        <div class="theory-hero">
+            <h2>深度解析：四种倾向理论框架</h2>
+            <p>Gretchen Rubin 提出的这一模型不仅仅是性格测试，而是关于<strong>“我们如何响应期望”</strong>的行为模式图谱。</p>
+        </div>
+
+        <!-- 核心概念 -->
+        <h3>1. 两个维度的底层逻辑</h3>
+        <div class="concept-grid">
+            <div class="concept-box">
+                <strong>🌍 外在期望 (Outer Expectations)</strong>
+                <p>来自外界的要求。如：工作截止日期、交通规则、伴侣的请求。</p>
+            </div>
+            <div class="concept-box">
+                <strong>🧘 内在期望 (Inner Expectations)</strong>
+                <p>来自自我的要求。如：新年愿望、个人创作欲望、价值观坚持。</p>
+            </div>
+        </div>
+
+        <!-- 矩阵图 -->
+        <h3>2. 全局关系图谱</h3>
+        <div class="matrix-container">
+            <div class="matrix-quadrant mq-upholder">
+                <div style="font-weight:bold; font-size:18px;">坚守者</div>
+                <div style="font-size:12px; margin-top:5px;">回应外在 ✅ | 回应内在 ✅</div>
+            </div>
+            <div class="matrix-quadrant mq-obliger">
+                <div style="font-weight:bold; font-size:18px;">义务人</div>
+                <div style="font-size:12px; margin-top:5px;">回应外在 ✅ | 回应内在 ❌</div>
+            </div>
+            <div class="matrix-quadrant mq-questioner">
+                <div style="font-weight:bold; font-size:18px;">质询者</div>
+                <div style="font-size:12px; margin-top:5px;">回应外在 ❌ | 回应内在 ✅</div>
+            </div>
+            <div class="matrix-quadrant mq-rebel">
+                <div style="font-weight:bold; font-size:18px;">叛逆者</div>
+                <div style="font-size:12px; margin-top:5px;">回应外在 ❌ | 回应内在 ❌</div>
+            </div>
+        </div>
+
+        <!-- 详细档案 -->
+        <h3>3. 四种人格深度画像</h3>
+
+        <!-- Upholder -->
+        <div class="type-detail-card td-upholder">
+            <div class="type-header">
+                <span class="type-title">坚守者 (Upholder)</span>
+                <span class="type-motto">"纪律即自由"</span>
+            </div>
+            <p><strong>核心驱动：</strong>日程表与规则。</p>
+            <ul class="trait-list">
+                <li>✅ <strong>优势：</strong> 自律、不需要监督、执行力极强。</li>
+                <li>⚠️ <strong>盲区：</strong> 当规则不明确或发生变更时会焦虑；容易对无法做到自律的人产生优越感或不耐烦。</li>
+                <li>💡 <strong>相处之道：</strong> 只要提前给他们明确的指令和规则，他们就是最省心的员工。</li>
+            </ul>
+        </div>
+
+        <!-- Questioner -->
+        <div class="type-detail-card td-questioner">
+            <div class="type-header">
+                <span class="type-title">质询者 (Questioner)</span>
+                <span class="type-motto">"说服我，我就做"</span>
+            </div>
+            <p><strong>核心驱动：</strong> 理由、逻辑与效率。</p>
+            <ul class="trait-list">
+                <li>✅ <strong>优势：</strong> 总是寻找最优解，拒绝盲从，能够改进不合理的流程。</li>
+                <li>⚠️ <strong>盲区：</strong> 分析瘫痪（想太久不做）；因为不停提问而被视为“杠精”。</li>
+                <li>💡 <strong>相处之道：</strong> 永远不要说“因为我是老板所以你得听”，而要给数据、给理由。</li>
+            </ul>
+        </div>
+
+        <!-- Obliger -->
+        <div class="type-detail-card td-obliger">
+            <div class="type-header">
+                <span class="type-title">义务人 (Obliger)</span>
+                <span class="type-motto">"你可以信赖我"</span>
+            </div>
+            <p><strong>核心驱动：</strong> 外部问责与不让别人失望。</p>
+            <ul class="trait-list">
+                <li>✅ <strong>优势：</strong> 它是人群中占比最大的类型（约41%）。你是最棒的队友、家人和朋友。</li>
+                <li>⚠️ <strong>盲区：</strong> 容易职业倦怠（Burnout）；可能会出现“义务人叛逆”（长期压抑后突然爆发）。</li>
+                <li>💡 <strong>相处之道：</strong> 必须给他们安排监督机制（Accountability），不要依靠他们的“自觉”。</li>
+            </ul>
+        </div>
+
+        <!-- Rebel -->
+        <div class="type-detail-card td-rebel">
+            <div class="type-header">
+                <span class="type-title">叛逆者 (Rebel)</span>
+                <span class="type-motto">"你不能逼我"</span>
+            </div>
+            <p><strong>核心驱动：</strong> 身份认同、自由与选择权。</p>
+            <ul class="trait-list">
+                <li>✅ <strong>优势：</strong> 创新思维，打破常规。当他们想做某事时，无人可挡。</li>
+                <li>⚠️ <strong>盲区：</strong> 抗拒任何形式的控制（包括自我控制）；难以完成常规的重复性任务。</li>
+                <li>💡 <strong>相处之道：</strong> 不要命令他们。提供信息，告知后果，然后让他们自己选择。</li>
+            </ul>
+        </div>
+
+        <button class="btn" onclick="window.scrollTo(0,0); quiz.start()" style="margin-top:20px;">🔁 重新开始测试</button>
+    </div>
+</div>
+
+<script>
+/**
+ * PAS-4T 核心逻辑引擎
+ * 设计理念：通过 Likert 量表分别测量 Outer 和 Inner 两个独立维度的分数
+ * 算法：
+ * H_Outer + H_Inner = Upholder
+ * H_Outer + L_Inner = Obliger
+ * L_Outer + H_Inner = Questioner
+ * L_Outer + L_Inner = Rebel
+ */
+
+/* === 核心内容数据库：行动指南 === */
+const reportDatabase = {
+    upholder: {
+        title: "坚守者 (Upholder)",
+        summary: "你拥有让人羡慕的“即执行力”。你的大脑能够自动把“我想做的”和“别人要我做的”同等对待。你不需要监督，不需要理由，只需要明确的规则。你是效率的化身，但也是“僵化”的囚徒。",
+        strategies: [
+            { type: "work", title: "🏢 职场策略：消除模糊", content: "你最怕规则不清。接到任务时，务必第一时间确认KPI、截止日期和格式标准。如果老板经常变卦，请主动制定“确认文档”让他签字，为自己创造安全感。" },
+            { type: "life", title: "🌱 习惯养成：写入日历", content: "对你来说，只要写进日程表的事就一定会发生。利用这一点，把锻炼、休息、甚至'娱乐'都像开会一样安排进日程，这样你就不会因为休息而感到内疚。" },
+            { type: "social", title: "💬 沟通技巧：理解这种差异", content: "你是天生的执行者，但别人不是。当同事拖延时，不要觉得他们懒惰，他们可能缺乏你的内在驱动力。试着去协助他们建立机制，而不是评判。" },
+            { type: "trap", title: "⚠️ 避坑预警：死板紧缩 (Tightening)", content: "在压力下，你会机械式地遵守规则，甚至生病了也要全勤。请给自己设定一条'元规则'：当身体不适时，休息就是最高优先级的任务。" }
+        ]
+    },
+    questioner: {
+        title: "质询者 (Questioner)",
+        summary: "你是最高效的思考者。只要事情符合逻辑，你就是不可阻挡的。如果事情显得愚蠢，你的一生都在与之抗争。你的座右铭是“我不仅要做对的事，还要因为对的理由而做”。",
+        strategies: [
+            { type: "work", title: "🏢 职场策略：二阶理由", content: "如果必须做那些看似愚蠢的行政杂事，请给它找一个'二阶理由'：'虽然填表很蠢，但这能帮我搞定老板，从而让我有机会做那个我想做的大项目。' 用大逻辑覆盖小逻辑。" },
+            { type: "life", title: "🌱 习惯养成：数据驱动", content: "不要盲从大V的建议。你需要去研究数据，设计一套最科学、最高效、最适合你的方案。只要你相信这套方案不仅合理而且最优，你就能坚持到底。" },
+            { type: "social", title: "💬 沟通技巧：不要只问为什么", content: "别人常觉得你在抬杠，其实你只是想搞懂逻辑。试着把“为什么要这么做？”改成“为了更准确地执行，我想确认一下背后的原因...”。" },
+            { type: "trap", title: "⚠️ 避坑预警：分析瘫痪", content: "追求完美的解决方案会导致你迟迟不动手（比如为了买个最好的吸尘器花了一个月调研）。请设定一个'调研截止时间'（Deadline），不管结果如何必须决策。" }
+        ]
+    },
+    obliger: {
+        title: "义务人 (Obliger)",
+        summary: "你是世界的基石，是团队的粘合剂。你拥有巨大的能量去满足他人的需求，但当只有你一个人时，这种能量就消失了。你的挣扎不是因为软弱，而是因为你的能量开关掌握在别人手里。",
+        strategies: [
+            { type: "work", title: "🏢 职场策略：利用责任感", content: "你在职场通常表现优异，但容易过劳。当工作量超标时，不要说“我太累了”，要说“如果在接这个新活，我就无法保证在这个那个重要项目上的质量（对他人的责任）”。" },
+            { type: "life", title: "🌱 习惯养成：外部问责是刚需", content: "这是你的核心解药。想运动？必须约私教或朋友。想读书？加入读书会。不要试图训练“意志力”，直接花钱或花人情建立“外部监督机制”。" },
+            { type: "social", title: "💬 沟通技巧：直接求助", content: "告诉你的伴侣或同事：“如果你不盯着我，我很难开始做这件私事。请帮我不定时检查一下。”这不丢人，这是对自己负责的表现。" },
+            { type: "trap", title: "⚠️ 避坑预警：义务人叛逆", content: "长期压抑后，你会突然爆发（辞职、分手）。预防方法是：定期给自己安排“医疗假”，用“为了不病倒给人添麻烦”的名义强迫自己休息。" }
+        ]
+    },
+    rebel: {
+        title: "叛逆者 (Rebel)",
+        summary: "你也是自驱力极强的人，但前提是——你由于自由选择而做。你不是在对抗世界，你是在维护自己的身份认同。任何“你应该”的字眼都会触发你的防御机制。",
+        strategies: [
+            { type: "work", title: "🏢 职场策略：挑战与结果导向", content: "尽量争取“只看结果不问过程”的工作模式。通过“挑战”来激励自己：“没人觉得我能搞定这个客户，我要做给他们看。”把工作变成一场证明自己的游戏。" },
+            { type: "life", title: "🌱 习惯养成：身份认同法", content: "不要规定“每天早起”，这会让你想睡懒觉。要告诉自己：“我是一个充满活力、热爱清晨的人”。做这事是因为“我想做”，是“这就是我”。" },
+            { type: "social", title: "💬 沟通技巧：信息-后果-选择", content: "让别人不要命令你。让他们提供信息（只有这趟车了）、后果（错过就得走回去）和选择（你想现在走还是等会走？）。当你掌握选择权时，执行力最强。" },
+            { type: "trap", title: "⚠️ 避坑预警：为反抗而反抗", content: "有时你会做一些对自己有害的事（如故意迟到），仅仅为了证明没人能管你。这是“虚假的自由”。成熟的叛逆是：“我可以不遵守，但我选择遵守，因为这对我有利” 。" }
+        ]
+    }
+};
+
+const questions = [
+    // --- 模块 A: 工作与承诺 (倾向于测 Outer) ---
+    {
+        id: 1,
+        tag: "工作场景",
+        text: "老板让你按照一个新的书写格式提交周报，但你觉得这个格式非常低效且毫无意义。",
+        dim: "mixed", // 混合题，看选项
+        options: [
+            { text: "虽然不喜欢，但我会立即照做，因为这是老板的要求。", outer: 5, inner: 1 }, // Obliger
+            { text: "我会照做，因为这是规定，但我也会把这加入我的日程表以防忘记。", outer: 5, inner: 5 }, // Upholder
+            { text: "我会准备数据证明旧格式更好。如果他说服不了我，我就用旧的。", outer: 1, inner: 5 }, // Questioner
+            { text: "我表面答应，实际还是按自己的方式做，只要结果好就行。", outer: 1, inner: 1 } // Rebel
+        ]
+    },
+    {
+        id: 2,
+        tag: "最后期限",
+        text: "面对一个非常紧迫的外部截止日期（Deadline），你的状态通常是？",
+        dim: "outer",
+        options: [
+            { text: "这能瞬间激活我，我会在最后一刻前最高效地完成。", score: 5 },
+            { text: "我会按计划提前完成，因为我不想有压力。", score: 4 },
+            { text: "如果我觉得这个期限不合理，我可能直接无视它。", score: 2 },
+            { text: "即使有截止日期，我也很难强迫自己去做不想做的事。", score: 1 }
+        ]
+    },
+    {
+        id: 3,
+        tag: "社交压力",
+        text: "你的朋友邀请你去一个很无聊的派对，你其实非常想在家休息。",
+        dim: "outer",
+        options: [
+            { text: "我会去，因为我不想让他们失望或者觉得我不合群。", score: 5 },
+            { text: "如果我答应了就会去，承诺就是承诺。", score: 4 },
+            { text: "除非我去那里有具体的意义（如拓展人脉），否则我不会去。", score: 2 },
+            { text: "我直接说不去，我想干嘛就干嘛。", score: 1 }
+        ]
+    },
+
+    // --- 模块 B: 自我与习惯 (倾向于测 Inner) ---
+    {
+        id: 4,
+        tag: "新年愿望",
+        text: "你通常如何对待“新年愿望”或自己设定的个人目标（如从明天开始跑步）？",
+        dim: "inner",
+        options: [
+            { text: "我非常擅长达成这些目标，不需要任何人监督。", score: 5 },
+            { text: "我只设那些我觉得逻辑上必须做且有效率的目标，设了就会做。", score: 4 },
+            { text: "我经常半途而废，除非我把它变成某种课程或有人陪我。", score: 1 },
+            { text: "我不设这种目标，因为我知道我不会听从即使来自自己的命令。", score: 1 } // Rebel也是低Inner
+        ]
+    },
+    {
+        id: 5,
+        tag: "逻辑需求",
+        text: "在执行一项任务前，“知道为什么要这么做”对你来说有多重要？",
+        dim: "inner",
+        options: [
+            { text: "至关重要。如果逻辑不通，我简直没法动手。", score: 5 },
+            { text: "很重要，但也看情况，如果是规则我通常会先遵守。", score: 3 },
+            { text: "没那么重要，只要是大家的期望，我会先做了再说。", score: 1 },
+            { text: "不重要，我看心情，心情好没理由也做，心情不好有理由也不做。", score: 2 } // Rebel 比较特殊，这里算低
+        ]
+    },
+    
+    // --- 模块 C: 压力测试 (Calibration) ---
+    {
+        id: 6,
+        tag: "压力反应",
+        text: "当工作和生活的各种要求让你感到窒息时，你最可能的反应是？",
+        dim: "mixed",
+        options: [
+            { text: "哪怕牺牲睡眠，我也会把所有答应别人的事做完。", outer: 5, inner: 1 }, // Obliger heavy
+            { text: "我会重新排期，按即使在压力下也要维持的秩序行事。", outer: 4, inner: 4 }, // Upholder
+            { text: "我会停下来分析：哪些是必须做的？其他的全部砍掉。", outer: 2, inner: 5 }, // Questioner
+            { text: "我会突然“断电”，什么都不想做，或者故意做些无关的事来找回控制感。", outer: 1, inner: 1 } // Obliger Rebellion or Rebel
+        ]
+    },
+    // 新增题 7: 区分 Q vs R (深夜红灯)
+    {
+        id: 7,
+        tag: "规则意识",
+        text: "深夜，你步行在空无一人的街道路口遇到红灯，四周完全没车。",
+        dim: "inner",
+        options: [
+            { text: "等待绿灯。规定就是规定。", score: 5 }, // Upholder
+            { text: "确认安全后直接通过。对着空气等红灯是浪费生命。", score: 4 }, // Questioner (高Inner: 听从逻辑)
+            { text: "看心情。有时我甚至会故意乱穿马路，感觉很爽。", score: 1 }, // Rebel (低Inner: 听从冲动)
+            { text: "如果有小孩在旁边看着，我会等；没人我就过了。", score: 2 } // Obliger (看是否有外在观察者)
+        ]
+    },
+    // 新增题 8: 区分 O vs U (发烧帮忙)
+    {
+        id: 8,
+        tag: "自我边界",
+        text: "你发烧重感冒，躺在床上休息。普通同事发信息请你帮忙改个不紧急的文件。",
+        dim: "mixed",
+        options: [
+            { text: "“抱歉，我病了。” 直接拒绝，没有心理负担。", outer: 2, inner: 5 }, // U/Q/R
+            { text: "虽然很难受，还是爬起来帮他弄了，或者感到极度内疚。", outer: 5, inner: 1 }, // Obliger 典型特征
+            { text: "我不会回信息，装作没看到。", outer: 1, inner: 3 }, // Rebel 逃避策略
+            { text: "问他为什么一定要现在改？不能等我好了吗？", outer: 2, inner: 4 } // Questioner
+        ]
+    },
+    // 新增题 9: 针对 Rebel 的自由度测试
+    {
+        id: 9,
+        tag: "对抗心理",
+        text: "如果你非常想做一件事（比如写作），但突然有人命令你：“你必须每天写作！”",
+        dim: "inner",
+        options: [
+            { text: "太好了，这下我更有动力坚持了。", score: 5 }, // Upholder/Obliger
+            { text: "无所谓，只要我想写，他命不命令不影响我。", score: 4 }, // Questioner/Upholder
+            { text: "瞬间不想写了。这种被控制的感觉让我恶心。", score: 1 }, // Rebel 核心特征 (低Inner，其实是对抗)
+            { text: "我会为了证明给他看我能行而拼命写。", score: 3 } // Obliger/Questioner (把命令转化为动力)
+        ]
+    },
+        // 新增题 10: 金钱与规则 (健身卡场景)
+    {
+        id: 10,
+        tag: "消费心理",
+        text: "你办了一张昂贵的健身年卡。前两个月没去几次，你会怎么想？",
+        dim: "mixed",
+        options: [
+            { text: "虽然不想去，但不管怎么说钱都花了，必须去回本。", outer: 2, inner: 4 }, // Questioner (追求性价比/二阶理由)
+            { text: "因为答应了教练要去，或者不想让家人觉得我浪费钱，所以我去了。", outer: 5, inner: 1 }, // Obliger (对人负责)
+            { text: "这是我给自己定下的健康承诺，没人监督我也得去。", outer: 5, inner: 5 }, // Upholder
+            { text: "不去就是不去。这种“因为花了钱所以必须去”的心理绑架不了我。", outer: 1, inner: 1 } // Rebel
+        ]
+    },
+    // 新增题 11: 团队协作 (背锅场景)
+    {
+        id: 11,
+        tag: "团队责任",
+        text: "团队合作的项目出了问题，虽然不是你的错，但只有你能补救。你会？",
+        dim: "outer",
+        options: [
+            { text: "二话不说直接补救。我不希望团队失败。", score: 5 }, // High Outer (Upholder/Obliger)
+            { text: "如果这是我的职责范围我会做，否则我会指出该负责的人。", score: 3 }, // Mid Outer (Questioner逻辑)
+            { text: "除非老板直接命令我，否则我不会管别人的烂摊子。", score: 2 }, // Low Outer
+            { text: "完全不感兴趣，这是他们的问题。", score: 1 } // Low Outer (Rebel)
+        ]
+    },
+    // 新增题 12: 面对变革 (新系统上线)
+    {
+        id: 12,
+        tag: "变革应对",
+        text: "公司突然宣布废除旧流程，启用一套未经测试的新管理系统。",
+        dim: "inner",
+        options: [
+            { text: "虽然不情愿，但如果没有严重漏洞，我会按新规定执行。", score: 4 }, // Upholder
+            { text: "我会发一封长邮件询问：为什么要换？新系统经过论证了吗？", score: 5 }, // Questioner (核心特征)
+            { text: "大家怎么做我就怎么做，我配合。", score: 2 }, // Obliger (随大流，低Inner)
+            { text: "太好了，混乱就是阶梯！反正我本来就不遵守流程。", score: 1 } // Rebel
+        ]
+    }
+];
+
+const quiz = {
+    currentQIndex: 0,
+    scores: {
+        outer: 0,
+        inner: 0,
+        maxOuter: 0, // 用于归一化
+        maxInner: 0
+    },
+    answers: [], // 记录用户的选择
+    radarChartInstance: null, // 雷达图实例，用于打印处理
+
+    start: function() {
+        document.getElementById('introPage').classList.remove('active');
+        document.getElementById('quizPage').classList.add('active');
+        document.getElementById('progressContainer').style.display = 'block';
+        this.renderQuestion();
+    },
+
+    renderQuestion: function() {
+        const qContainer = document.getElementById('questionContainer');
+        const q = questions[this.currentQIndex];
+        
+        // 更新进度条
+        const progress = ((this.currentQIndex) / questions.length) * 100;
+        document.getElementById('progressBar').style.width = progress + '%';
+
+        let html = `
+            <div class="question-card animate">
+                <div class="scenario-tag">${q.tag}</div>
+                <h3>${this.currentQIndex + 1}. ${q.text}</h3>
+                <div class="options-grid">
+        `;
+
+        q.options.forEach((opt, idx) => {
+            html += `
+                <div class="option-btn" onclick="quiz.selectOption(this, ${idx})">
+                    ${opt.text}
+                </div>
+            `;
+        });
+
+        html += `</div></div>`;
+        qContainer.innerHTML = html;
+        document.getElementById('nextBtn').disabled = true;
+    },
+
+    selectOption: function(el, optIndex) {
+        // UI处理
+        const btns = document.querySelectorAll('.option-btn');
+        btns.forEach(b => b.classList.remove('selected'));
+        el.classList.add('selected');
+        
+        // 记录答案
+        this.answers[this.currentQIndex] = optIndex;
+        document.getElementById('nextBtn').disabled = false;
+        
+        // 自动跳转体验优化：如果不是最后一题，稍微延迟后自动下一题
+        // 这里保留手动点击下一题以防误触
+    },
+
+    next: function() {
+        if(this.currentQIndex < questions.length - 1) {
+            this.currentQIndex++;
+            this.renderQuestion();
+        } else {
+            this.calculateAndShowResults();
+        }
+    },
+
+    calculateAndShowResults: function() {
+        // 1. 计算分数
+        this.scores.outer = 0;
+        this.scores.inner = 0;
+        
+        // 为了演示，这些最大值是基于题目的估算
+        // 实际题目 Outer 相关最大分 approx 20-25 range
+        
+    questions.forEach((q, idx) => {
+        const selectedOpt = q.options[this.answers[idx]];
+
+        if (q.dim === 'mixed') {
+            this.scores.outer += selectedOpt.outer;
+            this.scores.inner += selectedOpt.inner;
+        } else if (q.dim === 'outer') {
+            this.scores.outer += selectedOpt.score;
+            // 关键修改：不再给 Inner 强行加 2.5 分
+            // 保持 Inner 不变，依靠 maxPossibleInner 动态分母来平衡
+        } else if (q.dim === 'inner') {
+            this.scores.inner += selectedOpt.score;
+            // 关键修改：不再给 Outer 强行加 2.5 分
+        }
+    });
+
+        // 2. 归一化到 0-100 (简化处理，实际需要严谨的Max值)
+    //  动态计算最大可能分数
+    // 假设每道题单维度最大贡献分约为 5 分，混合维度分布不同。
+    // 一个简单且鲁棒的算法是：统计所有题目在 Outer/Inner 上能拿到的最高分总和作为分母。
+
+    let maxPossibleOuter = 0;
+    let maxPossibleInner = 0;
+
+    questions.forEach(q => {
+        // 遍历这道题的所有选项，找到该维度能拿到的最高分
+        let maxO = 0; 
+        let maxI = 0;
+        q.options.forEach(opt => {
+            // 处理 mixed 题型
+            if(q.dim === 'mixed') {
+                if(opt.outer > maxO) maxO = opt.outer;
+                if(opt.inner > maxI) maxI = opt.inner;
+            } 
+            // 处理单维度题型 (代码里假设了另一维度给2.5或补齐)
+            else if(q.dim === 'outer') {
+                if(opt.score > maxO) maxO = opt.score;
+                // 默认补给分逻辑
+                // maxI = 2.5; 
+            }
+            else if(q.dim === 'inner') {
+                if(opt.score > maxI) maxI = opt.score;
+                // 默认补给分逻辑
+                // maxO = 2.5;
+            }
+        });
+        maxPossibleOuter += maxO;
+        maxPossibleInner += maxI;
+    });
+
+    const normalize = (val, max) => Math.min(Math.round((val / max) * 100), 100);
+    const finalOuter = normalize(this.scores.outer, maxPossibleOuter);
+    const finalInner = normalize(this.scores.inner, maxPossibleInner);
+
+        // 3. UI 切换到加载页
+        document.getElementById('quizPage').classList.remove('active');
+        document.getElementById('loadingPage').classList.add('active');
+
+        // 模拟计算延迟
+        setTimeout(() => {
+            this.renderReport(finalOuter, finalInner);
+        }, 1500);
+    },
+
+    renderReport: function(outer, inner) {
+        document.getElementById('loadingPage').classList.remove('active');
+        document.getElementById('resultPage').classList.add('active');
+
+        // 1. 填充基础分数
+        document.getElementById('scoreOuter').innerText = outer + '/100';
+        document.getElementById('scoreInner').innerText = inner + '/100';
+
+        // 2. 判定具体类型 (Type Determination Logic)
+        let typeKey = ""; // 用于查数据库
+        let riskFlag = false;
+
+        if (outer >= 50 && inner >= 50) {
+            typeKey = "upholder";
+        } else if (outer >= 50 && inner < 50) {
+            typeKey = "obliger";
+            // Obliger 风险判定：外在过高且内在过低
+            if (outer > 70 && inner < 30) {
+                document.getElementById('riskBox').style.display = 'block';
+                riskFlag = true;
+            }
+        } else if (outer < 50 && inner >= 50) {
+            typeKey = "questioner";
+        } else {
+            typeKey = "rebel";
+        }
+
+        // 3. 从数据库提取内容生成报告
+        const report = reportDatabase[typeKey];
+        
+        // 更新顶部大标题
+        document.getElementById('finalType').innerText = report.title;
+
+        // 生成策略卡片 HTML
+        let strategiesHtml = '';
+        report.strategies.forEach(s => {
+            strategiesHtml += `
+                <div class="strategy-card ${s.type}">
+                    <h4>${s.title}</h4>
+                    <p>${s.content}</p>
+                </div>
+            `;
+        });
+
+        // 注入到详细报告容器
+        const reportContainer = document.getElementById('detailedReport');
+        reportContainer.innerHTML = `
+            <div class="report-header">
+                <h2 style="margin:0; color:var(--primary); font-size:20px;">${report.title} · 深度行动指南</h2>
+                <div style="margin-top:8px; color:#64748b; font-size:14px;">已根据您的答题情况定制生成</div>
+            </div>
+            
+            <div class="report-section">
+                <h3>🧠 核心心理画像</h3>
+                <p style="line-height:1.7; color:#334155;">${report.summary}</p>
+            </div>
+
+            <div class="report-section">
+                <h3>🚀 专属策略包 (Hack Stack)</h3>
+                <div class="strategy-grid">
+                    ${strategiesHtml}
+                </div>
+            </div>
+        `;
+        reportContainer.style.display = 'block'; // 显示容器
+
+        // 4. 绘制雷达图
+        this.drawChart(outer, inner, typeKey);
+    },
+
+    drawChart: function(outer, inner, typeName) {
+        const ctx = document.getElementById('radarChart').getContext('2d');
+        
+        // 数据准备：将双维度映射到四象限
+        // 上(Upholder): High O High I
+        // 右(Obliger): High O Low I
+        // 下(Rebel): Low O Low I
+        // 左(Questioner): Low O High I
+        
+        // 为了雷达图好看，我们模拟四个角的分数
+        let dataSet = [0, 0, 0, 0]; // 顺序：Upholder, Obliger, Rebel, Questioner
+        
+        // 简单算法：基于距离分配权重
+        dataSet[0] = (outer + inner) / 2; // Upholder倾向
+        dataSet[1] = (outer + (100 - inner)) / 2; // Obliger倾向
+        dataSet[2] = ((100 - outer) + (100 - inner)) / 2; // Rebel倾向
+        dataSet[3] = ((100 - outer) + inner) / 2; // Questioner倾向
+
+        this.radarChartInstance = new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: ['坚守者 (Upholder)', '义务人 (Obliger)', '叛逆者 (Rebel)', '质询者 (Questioner)'],
+                datasets: [{
+                    label: '您的性格倾向频谱',
+                    data: dataSet,
+                    backgroundColor: 'rgba(37, 99, 235, 0.2)',
+                    borderColor: 'rgba(37, 99, 235, 1)',
+                    pointBackgroundColor: 'rgba(37, 99, 235, 1)',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: { display: true },
+                        suggestedMin: 0,
+                        suggestedMax: 100,
+                        pointLabels: {
+                            font: { size: 12, weight: 'bold' },
+                            color: '#1f2937'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    }
+};
+quiz.showTheory = function() {
+    document.getElementById('resultPage').classList.remove('active');
+    document.getElementById('theoryPage').classList.add('active');
+    window.scrollTo(0, 0); // 滚回顶部
+};
+
+quiz.backToResult = function() {
+    document.getElementById('theoryPage').classList.remove('active');
+    document.getElementById('resultPage').classList.add('active');
+};
+quiz.showTheoryFromIntro = function() {
+    document.getElementById('introPage').classList.remove('active');
+    document.getElementById('theoryPage').classList.add('active');
+    window.scrollTo(0, 0);
+};
+
+// 打印时的雷达图处理逻辑
+window.addEventListener('beforeprint', function() {
+    if (quiz.radarChartInstance && document.getElementById('radarChart')) {
+        const canvas = document.getElementById('radarChart');
+        const dataUrl = quiz.radarChartInstance.toDataURL('image/png');
+        const img = document.createElement('img');
+        img.src = dataUrl;
+        img.style.width = '100%';
+        img.style.height = 'auto';
+        img.id = 'radarChartImg';
+        canvas.parentNode.replaceChild(img, canvas);
+    }
+});
+
+window.addEventListener('afterprint', function() {
+    if (document.getElementById('radarChartImg') && !document.getElementById('radarChart')) {
+        const img = document.getElementById('radarChartImg');
+        const canvas = document.createElement('canvas');
+        canvas.id = 'radarChart';
+        canvas.width = img.width;
+        canvas.height = img.height;
+        img.parentNode.replaceChild(canvas, img);
+        
+        // 重新绘制图表
+        if (quiz.primaryType) {
+            quiz.drawChart(quiz.scores.outer, quiz.scores.inner, quiz.primaryType);
+        }
+    }
+});
+</script>
+
+</body>
+</html>

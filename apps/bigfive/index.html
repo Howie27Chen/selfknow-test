@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+    <title>IPIP-NEO 深度人格潜能评估</title>
+    <!-- 引入 Chart.js 用于生成雷达图 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --secondary: #6366f1;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --success-bg: #dcfce7;
+            --success-text: #166534;
+            --warning-bg: #fef9c3;
+            --warning-text: #854d0e;
+            --info-bg: #e0f2fe;
+            --info-text: #075985;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 { color: var(--primary); margin-bottom: 10px; }
+        .subtitle { color: var(--text-light); font-size: 0.9em; }
+
+        .progress-bar-container {
+            position: sticky;
+            top: 0;
+            background: var(--bg);
+            padding: 10px 0;
+            z-index: 100;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            display: none; 
+        }
+
+        .question-card.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .q-category {
+            font-size: 0.8em;
+            text-transform: uppercase;
+            color: var(--primary);
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .q-text {
+            font-size: 1.25em;
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .radio-label {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .radio-label:hover {
+            border-color: var(--secondary);
+            background: #eef2ff;
+        }
+
+        .radio-label input {
+            margin-right: 15px;
+            transform: scale(1.2);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1em;
+            transition: background 0.2s;
+        }
+
+        button:disabled { background-color: #cbd5e1; cursor: not-allowed; }
+        button.secondary { background-color: #94a3b8; }
+
+        /* Report Styles */
+        #report { display: none; }
+        .score-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+        .domain-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+        .score-badge {
+            background: var(--primary);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        /* 新增：专家解读样式 */
+        .expert-insight {
+            background-color: #f0f9ff;
+            border-left: 4px solid #0ea5e9;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        .insight-title {
+            font-weight: bold;
+            color: #0369a1;
+            margin-bottom: 5px;
+            display: block;
+        }
+        .insight-text {
+            font-size: 0.95em;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+        .insight-advice {
+            font-size: 0.9em;
+            color: #475569;
+            font-style: italic;
+            background: rgba(255,255,255,0.5);
+            padding: 8px;
+            border-radius: 4px;
+        }
+
+        .facet-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .facet-item {
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.9em;
+        }
+        .facet-score { font-weight: bold; float: right; }
+        .bar-bg { flex:1; height:6px; background:#e2e8f0; margin:0 10px; border-radius:3px; }
+        .bar-fill { height:100%; border-radius:3px; }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            width: 100%;
+            margin-bottom: 40px;
+        }
+
+        @media (min-width: 600px) {
+            .options { flex-direction: row; justify-content: space-between; }
+            .radio-label { flex: 1; justify-content: center; }
+            .radio-label span { display: none; }
+            .radio-label::after { content: attr(data-val); }
+        }
+        @media (max-width: 599px) {
+            .radio-label::after { content: " (" attr(data-val) ")"; font-weight: bold; }
+            
+            /* 移动端优化 */
+            .container {
+                max-width: 100%;
+                padding: 0 15px;
+            }
+            
+            body {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .subtitle {
+                font-size: 0.85em;
+            }
+            
+            .question-card {
+                padding: 20px;
+            }
+            
+            .q-text {
+                font-size: 1.1em;
+            }
+            
+            button {
+                padding: 14px 20px;
+                font-size: 0.95em;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .progress-text {
+                font-size: 0.9em;
+            }
+            
+            /* 付费服务区域移动端优化 */
+            .premium-service {
+                padding: 25px 20px;
+            }
+            
+            .premium-title {
+                font-size: 1.3em;
+            }
+            
+            .premium-desc {
+                font-size: 0.95em;
+            }
+            
+            ol {
+                font-size: 0.95em;
+            }
+            
+            /* 图表容器移动端优化 */
+            .chart-container {
+                height: 300px;
+            }
+            
+            /* 子维度网格移动端优化 */
+            .facet-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        /* --- 新增：打印专用样式 --- */
+    @media print {
+        body { background-color: white; padding: 0; }
+        .container { max-width: 100%; box-shadow: none; margin: 0; }
+
+        /* 隐藏不需要打印的元素 */
+        .controls, .subtitle, button, .progress-bar-container, #report header h1 { 
+            display: none !important; 
+        }
+
+        /* 重新设计打印头部 */
+        #report::before {
+            content: "IPIP-NEO-120 深度人格评估报告 (Expert Edition)";
+            display: block;
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #1e293b;
+        }
+
+        /* 强制背景色打印（浏览器默认不打印背景色） */
+        .score-badge, .expert-insight, .bar-fill, .chart-container, canvas {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        /* 避免图表和卡片被分页切断 */
+        .score-card, .expert-insight {
+            break-inside: avoid;
+            page-break-inside: avoid;
+            border: 1px solid #e2e8f0; /* 打印时增加边框增加质感 */
+        }
+
+        /* Canvas 打印修复 */
+        .chart-container {
+            height: 400px !important;
+            width: 100% !important;
+            display: block !important;
+            position: relative !important;
+        }
+        
+        .chart-container canvas {
+            height: 400px !important;
+            width: 100% !important;
+            display: block !important;
+            position: relative !important;
+        }
+        
+        /* 商业区静态化 */
+        .payment-tabs {
+            display: none !important;
+        }
+        
+        #wechat-payment,
+        #ali-payment {
+            display: inline-block !important;
+            width: 45% !important;
+            margin: 0 2.5% !important;
+            vertical-align: top;
+        }
+        
+        #wechat-payment .qr-container,
+        #ali-payment .qr-container {
+            width: 100% !important;
+        }
+        
+        #wechat-payment img,
+        #ali-payment img {
+            width: 100% !important;
+            height: auto !important;
+            max-width: 200px !important;
+        }
+        
+        /* 隐藏不需要打印的按钮 */
+        .action-btn,
+        button.secondary,
+        button[onclick="window.print()"] {
+            display: none !important;
+        }
+    }
+
+    /* --- 新增：付费引流卡片样式 --- */
+    .premium-service {
+        background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 12px;
+        margin-top: 40px;
+        text-align: center;
+        box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);
+    }
+    .premium-title { font-size: 1.5em; font-weight: bold; margin-bottom: 10px; }
+    .premium-desc { opacity: 0.9; margin-bottom: 20px; }
+    .token-box {
+        background: rgba(255,255,255,0.15);
+        padding: 15px;
+        border-radius: 6px;
+        font-family: monospace;
+        margin: 15px 0;
+        word-break: break-all;
+        border: 1px dashed rgba(255,255,255,0.5);
+        display: none; /* 默认隐藏 */
+    }
+    .action-btn {
+        background: white;
+        color: #4f46e5;
+        font-weight: bold;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+    .action-btn:hover { transform: scale(1.05); }
+    
+    /* --- Tab 切换式收银台样式 --- */
+    .cashier-container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        padding: 20px;
+        margin: 20px 0;
+        color: #333;
+    }
+    
+    .payment-tabs {
+        display: flex;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #f0f0f0;
+    }
+    
+    .tab-btn {
+        flex: 1;
+        padding: 12px 20px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 1em;
+        transition: all 0.3s ease;
+    }
+    
+    .tab-btn.active {
+        color: white;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .tab-btn.wechat {
+        background: #07c160;
+        color: white;
+    }
+    
+    .tab-btn.ali {
+        background: #1677ff;
+        color: rgba(255, 255, 255, 0.8);
+    }
+    
+    .tab-btn.ali.active {
+        color: white;
+    }
+    
+    .payment-content {
+        text-align: center;
+    }
+    
+    .payment-amount {
+        font-size: 2em;
+        font-weight: bold;
+        color: #ff4d4f;
+        margin-bottom: 15px;
+    }
+    
+    .qr-container {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        margin-bottom: 15px;
+        display: inline-block;
+    }
+    
+    .qr-container img {
+        width: 200px;
+        height: 200px;
+        display: block;
+    }
+    
+    .qr-guide {
+        font-size: 0.9em;
+        color: #666;
+        margin-bottom: 10px;
+    }
+    
+    .trust-info {
+        font-size: 0.8em;
+        color: #999;
+        margin-top: 15px;
+    }
+    
+    /* 移动端适配 */
+    @media (max-width: 599px) {
+        .cashier-container {
+            padding: 15px;
+        }
+        
+        .tab-btn {
+            padding: 14px 10px;
+            font-size: 0.9em;
+        }
+        
+        .payment-amount {
+            font-size: 1.8em;
+        }
+        
+        .qr-container img {
+            width: 250px;
+            height: 250px;
+        }
+    }
+    </style>
+</head>
+<body>
+
+<div class="container" id="quiz-app">
+    <header>
+        <h1>IPIP-NEO 深度人格潜能评估</h1>
+        <div class="subtitle">专业人格深度与生涯指导测评</div>
+        <div style="background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%); color: white; padding: 15px; border-radius: 8px; margin-top: 20px; font-weight: 600; text-align: center;">
+            揭示你的职场天赋与潜在盲区
+        </div>
+    </header>
+
+    <div class="progress-bar-container">
+        <label id="progress-text">进度: 0 / 120</label>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+    </div>
+
+    <div id="quiz-interface">
+        <div id="question-container"></div>
+        <div class="controls">
+            <button id="prev-btn" class="secondary" onclick="prevQuestion()" disabled>上一题</button>
+            <button id="next-btn" onclick="nextQuestion()" disabled>下一题</button>
+        </div>
+    </div>
+</div>
+
+<div class="container" id="report">
+    <header>
+        <h1>深度测评报告</h1>
+        <div class="subtitle">生成时间: <span id="report-date"></span></div>
+    </header>
+
+    <div class="score-card">
+        <h3>📊 综合人格画像</h3>
+        <div class="chart-container">
+            <canvas id="radarChart"></canvas>
+        </div>
+        <p style="font-size:0.9em; color:#64748b; text-align:center;">
+            注：分数范围0-100。50分代表人群平均水平，而非“不及格”。
+        </p>
+    </div>
+
+    <div id="detailed-scores"></div>
+    <!-- 插入的新模块：付费专家服务 -->
+    <div class="premium-service">
+        <div class="premium-title">🚀 获取深度解读报告</div>
+        <div class="premium-desc">
+            您的基础测评已完成。为了获取长达 2000 字的深度解读报告（含职业建议 + 情感模式），请执行以下步骤：
+        </div>
+
+        <div style="text-align: left; margin: 20px 0; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 8px;">
+            <ol style="margin: 0; padding-left: 20px;">
+                <li style="margin-bottom: 8px;">点击复制下方的【数字诊断指纹】</li>
+                <li style="margin-bottom: 8px;">选择支付方式并完成支付</li>
+                <li style="margin-bottom: 8px;">将【诊断指纹】发送给咨询师微信 (微信号：Heiko_Chen)</li>
+                <li>您将在 24 小时内收到 PDF 深度报告</li>
+            </ol>
+        </div>
+
+        <button class="action-btn" onclick="generateExpertToken()">生成数字诊断指纹</button>
+
+        <div id="service-panel" style="display:none; margin-top:20px;">
+            <p style="font-size:0.9em;">【数字诊断指纹】：</p>
+            <div class="token-box" id="diagnostic-token"></div>
+            <button onclick="copyToken()" style="background:rgba(255,255,255,0.2); color:white; border:1px solid white; padding:8px 20px; border-radius:4px; font-size:0.9em; cursor:pointer; margin-top:10px;">复制诊断指纹</button>
+            
+            <!-- Tab 切换式收银台 -->
+            <div class="cashier-container">
+                <div class="payment-tabs">
+                    <button class="tab-btn wechat active" onclick="switchPayment('wechat')">微信支付</button>
+                    <button class="tab-btn ali" onclick="switchPayment('ali')">支付宝</button>
+                </div>
+                <div class="payment-content">
+                    <div class="payment-amount">¥9.90</div>
+                    <div id="wechat-payment" style="display: block;">
+                        <div class="qr-container">
+                            <img src="../../assets/images/pay_wx.jpg" alt="请确保根目录下有 pay_wx.jpg" style="display: block; width: 100px; height: auto;">
+                        </div>
+                        <div class="qr-guide">长按图片识别二维码</div>
+                    </div>
+                    <div id="ali-payment" style="display: none;">
+                        <div class="qr-container">
+                            <img src="../../assets/images/pay_ali.jpg" alt="请确保根目录下有 pay_ali.jpg" style="display: block; width: 100px; height: auto;">
+                        </div>
+                        <div class="qr-guide">长按图片识别二维码</div>
+                    </div>
+                    <div class="trust-info">安全支付保障 | 24小时人工交付</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 30px; margin-bottom: 50px;">
+    <!-- 修改原来的按钮文案 -->
+    <button onclick="window.print()" class="secondary">🖨️ 保存为 PDF 报告</button>
+    </div>
+    <!-- <div style="text-align: center; margin-top: 30px; margin-bottom: 50px;">
+        <button onclick="window.print()">保存报告 (PDF)</button>
+    </div> -->
+</div>
+
+<script>
+    // --- 1. 题目数据 (完整版 120题) ---
+    const questions = [
+        // N1-N6
+        {id:1, text:"我经常担心事情会变糟。", domain:"N", facet:"N1", dir:"+"},
+        {id:2, text:"我很容易感到恐惧或不安。", domain:"N", facet:"N1", dir:"+"},
+        {id:3, text:"我很少感到忧虑。", domain:"N", facet:"N1", dir:"-"},
+        {id:4, text:"我心态很稳，不易过度担心。", domain:"N", facet:"N1", dir:"-"},
+        {id:5, text:"我很容易生气。", domain:"N", facet:"N2", dir:"+"},
+        {id:6, text:"当事情不顺心时，我会很恼火。", domain:"N", facet:"N2", dir:"+"},
+        {id:7, text:"我很少感到愤怒。", domain:"N", facet:"N2", dir:"-"},
+        {id:8, text:"我能很好地控制自己的脾气。", domain:"N", facet:"N2", dir:"-"},
+        {id:9, text:"我经常感到低落或忧郁。", domain:"N", facet:"N3", dir:"+"},
+        {id:10, text:"我有时觉得自己毫无价值。", domain:"N", facet:"N3", dir:"+"},
+        {id:11, text:"我很少感到悲伤。", domain:"N", facet:"N3", dir:"-"},
+        {id:12, text:"对我目前的状况感到满意。", domain:"N", facet:"N3", dir:"-"},
+        {id:13, text:"在陌生人面前与人交谈让我感到害怕。", domain:"N", facet:"N4", dir:"+"},
+        {id:14, text:"我常担心自己会出丑。", domain:"N", facet:"N4", dir:"+"},
+        {id:15, text:"我在社交场合感到很自在。", domain:"N", facet:"N4", dir:"-"},
+        {id:16, text:"很少有什么事让我感到尴尬。", domain:"N", facet:"N4", dir:"-"},
+        {id:17, text:"我很难克制自己的欲望（如暴饮暴食、购物等）。", domain:"N", facet:"N5", dir:"+"},
+        {id:18, text:"我经常一时冲动行事，事后后悔。", domain:"N", facet:"N5", dir:"+"},
+        {id:19, text:"我能很好地控制这种对当下的渴望。", domain:"N", facet:"N5", dir:"-"},
+        {id:20, text:"我很容易抵制诱惑。", domain:"N", facet:"N5", dir:"-"},
+        {id:21, text:"压力大时，我觉得自己快要崩溃了。", domain:"N", facet:"N6", dir:"+"},
+        {id:22, text:"我常常觉得无法应对复杂的局面。", domain:"N", facet:"N6", dir:"+"},
+        {id:23, text:"我在压力下依然能保持冷静。", domain:"N", facet:"N6", dir:"-"},
+        {id:24, text:"遇到困难时，我是一个坚强的人。", domain:"N", facet:"N6", dir:"-"},
+        // E1-E6
+        {id:25, text:"我很容易交朋友。", domain:"E", facet:"E1", dir:"+"},
+        {id:26, text:"我对别人非常热情。", domain:"E", facet:"E1", dir:"+"},
+        {id:27, text:"我很难向陌生人敞开心扉。", domain:"E", facet:"E1", dir:"-"},
+        {id:28, text:"我通常与人保持距离。", domain:"E", facet:"E1", dir:"-"},
+        {id:29, text:"我喜欢热闹的聚会。", domain:"E", facet:"E2", dir:"+"},
+        {id:30, text:"我喜欢周围有很多人。", domain:"E", facet:"E2", dir:"+"},
+        {id:31, text:"我更喜欢独自一人。", domain:"E", facet:"E2", dir:"-"},
+        {id:32, text:"我实际上是避开人多的地方的。", domain:"E", facet:"E2", dir:"-"},
+        {id:33, text:"不管在什么场合我都倾向于掌控局面。", domain:"E", facet:"E3", dir:"+"},
+        {id:34, text:"我善于动员和领导他人。", domain:"E", facet:"E3", dir:"+"},
+        {id:35, text:"我更愿意听从别人的指挥。", domain:"E", facet:"E3", dir:"-"},
+        {id:36, text:"我在群体中话不多，通常只是附和。", domain:"E", facet:"E3", dir:"-"},
+        {id:37, text:"我总是忙忙碌碌的。", domain:"E", facet:"E4", dir:"+"},
+        {id:38, text:"我是一个充满活力的人。", domain:"E", facet:"E4", dir:"+"},
+        {id:39, text:"我喜欢慢节奏的生活。", domain:"E", facet:"E4", dir:"-"},
+        {id:40, text:"我的反应有时候比较迟钝。", domain:"E", facet:"E4", dir:"-"},
+        {id:41, text:"我喜欢那种令人兴奋的刺激感。", domain:"E", facet:"E5", dir:"+"},
+        {id:42, text:"我愿意尝试任何冒险的事情。", domain:"E", facet:"E5", dir:"+"},
+        {id:43, text:"我不喜欢喧闹和混乱。", domain:"E", facet:"E5", dir:"-"},
+        {id:44, text:"我从不追求这种肾上腺素飙升的感觉。", domain:"E", facet:"E5", dir:"-"},
+        {id:45, text:"我总是散发出快乐的情绪。", domain:"E", facet:"E6", dir:"+"},
+        {id:46, text:"我很容易感到开心。", domain:"E", facet:"E6", dir:"+"},
+        {id:47, text:"我并不是一个特别乐观的人。", domain:"E", facet:"E6", dir:"-"},
+        {id:48, text:"我很少因为开心而大笑。", domain:"E", facet:"E6", dir:"-"},
+        // O1-O6
+        {id:49, text:"我拥有非常生动的想象力。", domain:"O", facet:"O1", dir:"+"},
+        {id:50, text:"我喜欢沉浸在幻想的世界里。", domain:"O", facet:"O1", dir:"+"},
+        {id:51, text:"我对抽象的幻想不感兴趣。", domain:"O", facet:"O1", dir:"-"},
+        {id:52, text:"我是一个脚踏实地、不爱空想的人。", domain:"O", facet:"O1", dir:"-"},
+        {id:53, text:"我认为艺术和美是非常重要的。", domain:"O", facet:"O2", dir:"+"},
+        {id:54, text:"我很容易被音乐、美术或诗歌打动。", domain:"O", facet:"O2", dir:"+"},
+        {id:55, text:"我不喜欢去博物馆或艺术展。", domain:"O", facet:"O2", dir:"-"},
+        {id:56, text:"我对所谓的“高雅艺术”没什么感觉。", domain:"O", facet:"O2", dir:"-"},
+        {id:57, text:"我能深刻地体验到情绪的变化。", domain:"O", facet:"O3", dir:"+"},
+        {id:58, text:"我认为情绪是生而为人重要的一部分。", domain:"O", facet:"O3", dir:"+"},
+        {id:59, text:"我很少注意到自己的情绪反应。", domain:"O", facet:"O3", dir:"-"},
+        {id:60, text:"我实际上不太理解那些多愁善感的人。", domain:"O", facet:"O3", dir:"-"},
+        {id:61, text:"我喜欢尝试新的活动和体验。", domain:"O", facet:"O4", dir:"+"},
+        {id:62, text:"我愿意去那些我不熟悉的地方旅行。", domain:"O", facet:"O4", dir:"+"},
+        {id:63, text:"我更喜欢遵循墨守成规的方式。", domain:"O", facet:"O4", dir:"-"},
+        {id:64, text:"我不喜欢改变。", domain:"O", facet:"O4", dir:"-"},
+        {id:65, text:"我喜欢解决复杂的难题。", domain:"O", facet:"O5", dir:"+"},
+        {id:66, text:"我对哲学性的讨论很感兴趣。", domain:"O", facet:"O5", dir:"+"},
+        {id:67, text:"我对抽象的理论不感兴趣。", domain:"O", facet:"O5", dir:"-"},
+        {id:68, text:"我通常回避深奥的话题。", domain:"O", facet:"O5", dir:"-"},
+        {id:69, text:"我认为罪犯应该有机会改过自新。", domain:"O", facet:"O6", dir:"+"},
+        {id:70, text:"我即使面对与众不同的观点也能包容。", domain:"O", facet:"O6", dir:"+"},
+        {id:71, text:"我相信如果每个人都遵循传统的价值观，世界会更好。", domain:"O", facet:"O6", dir:"-"},
+        {id:72, text:"我在社会和道德问题上更倾向于保守。", domain:"O", facet:"O6", dir:"-"},
+        // A1-A6
+        {id:73, text:"我相信人性本善。", domain:"A", facet:"A1", dir:"+"},
+        {id:74, text:"我信任别人。", domain:"A", facet:"A1", dir:"+"},
+        {id:75, text:"我对他人的意图通常持怀疑态度。", domain:"A", facet:"A1", dir:"-"},
+        {id:76, text:"我认为每个人也只是为了自己的利益。", domain:"A", facet:"A1", dir:"-"},
+        {id:77, text:"哪怕没有被发现，我也绝不会通过弄虚作假来占便宜。", domain:"A", facet:"A2", dir:"+"},
+        {id:78, text:"我坚持坦率和诚实。", domain:"A", facet:"A2", dir:"+"},
+        {id:79, text:"只要能达到目的，我不介意走捷径。", domain:"A", facet:"A2", dir:"-"},
+        {id:80, text:"所谓的“诚实”在现实中不一定适用。", domain:"A", facet:"A2", dir:"-"},
+        {id:81, text:"让别人感到快乐也会让我感到满足。", domain:"A", facet:"A3", dir:"+"},
+        {id:82, text:"我乐于帮助哪怕我不熟悉的人。", domain:"A", facet:"A3", dir:"+"},
+        {id:83, text:"我更关注自己的需求，而不是别人。", domain:"A", facet:"A3", dir:"-"},
+        {id:84, text:"我对别人的麻烦事不感兴趣。", domain:"A", facet:"A3", dir:"-"},
+        {id:85, text:"我很容易与人相处。", domain:"A", facet:"A4", dir:"+"},
+        {id:86, text:"我不喜欢冲突，愿意妥协。", domain:"A", facet:"A4", dir:"+"},
+        {id:87, text:"如果我不喜欢一个人，我会直接表现出来。", domain:"A", facet:"A4", dir:"-"},
+        {id:88, text:"我是一个很固执的人。", domain:"A", facet:"A4", dir:"-"},
+        {id:89, text:"我不喜欢谈论自己的成就。", domain:"A", facet:"A5", dir:"+"},
+        {id:90, text:"我觉得自己只是普通人中的一员。", domain:"A", facet:"A5", dir:"+"},
+        {id:91, text:"我比大多数人都要优秀。", domain:"A", facet:"A5", dir:"-"},
+        {id:92, text:"我喜欢被人关注和赞美。", domain:"A", facet:"A5", dir:"-"},
+        {id:93, text:"我很容易同情那些无家可归的人。", domain:"A", facet:"A6", dir:"+"},
+        {id:94, text:"看到别人受苦，我会很难过。", domain:"A", facet:"A6", dir:"+"},
+        {id:95, text:"我相信许多人的不幸是自找的。", domain:"A", facet:"A6", dir:"-"},
+        {id:96, text:"我倾向于理智分析问题，而不是感情用事。", domain:"A", facet:"A6", dir:"-"},
+        // C1-C6
+        {id:97, text:"我对自己能够完成任务充满信心。", domain:"C", facet:"C1", dir:"+"},
+        {id:98, text:"我擅长处理生活中的各种事务。", domain:"C", facet:"C1", dir:"+"},
+        {id:99, text:"我觉得自己做事效率不高。", domain:"C", facet:"C1", dir:"-"},
+        {id:100, text:"我由于处理不好事情而经常感到挫败。", domain:"C", facet:"C1", dir:"-"},
+        {id:101, text:"我喜欢把东西摆放得整整齐齐。", domain:"C", facet:"C2", dir:"+"},
+        {id:102, text:"我做事很有条理。", domain:"C", facet:"C2", dir:"+"},
+        {id:103, text:"我的房间总是乱糟糟的。", domain:"C", facet:"C2", dir:"-"},
+        {id:104, text:"我经常忘记把东西放哪了。", domain:"C", facet:"C2", dir:"-"},
+        {id:105, text:"我会切实履行我的承诺。", domain:"C", facet:"C3", dir:"+"},
+        {id:106, text:"我是一个值得信赖的人。", domain:"C", facet:"C3", dir:"+"},
+        {id:107, text:"我有时候会为了以后的事而打破现在的规则。", domain:"C", facet:"C3", dir:"-"},
+        {id:108, text:"如果方便的话，我可能会取消已经答应的约会。", domain:"C", facet:"C3", dir:"-"},
+        {id:109, text:"我工作非常努力。", domain:"C", facet:"C4", dir:"+"},
+        {id:110, text:"我致力于追求卓越。", domain:"C", facet:"C4", dir:"+"},
+        {id:111, text:"我对事业上的成功没有太大的野心。", domain:"C", facet:"C4", dir:"-"},
+        {id:112, text:"我比较随遇而安，不强求高目标。", domain:"C", facet:"C4", dir:"-"},
+        {id:113, text:"一旦开始做一件事，我会坚持到底。", domain:"C", facet:"C5", dir:"+"},
+        {id:114, text:"即使任务很枯燥，我也能把工作做完。", domain:"C", facet:"C5", dir:"+"},
+        {id:115, text:"我常常因为拖延而浪费时间。", domain:"C", facet:"C5", dir:"-"},
+        {id:116, text:"我发现自己很难集中注意力做事。", domain:"C", facet:"C5", dir:"-"},
+        {id:117, text:"我做决定前会深思熟虑。", domain:"C", facet:"C6", dir:"+"},
+        {id:118, text:"我会考虑行为带来的所有后果。", domain:"C", facet:"C6", dir:"+"},
+        {id:119, text:"我经常不经思考就行动。", domain:"C", facet:"C6", dir:"-"},
+        {id:120, text:"我做决定很冲动。", domain:"C", facet:"C6", dir:"-"}
+    ];
+
+    const facetNames = {
+        "N1": "焦虑", "N2": "愤怒/敌意", "N3": "抑郁", "N4": "自我意识", "N5": "冲动/放纵", "N6": "脆弱性/抗压",
+        "E1": "热情", "E2": "乐群性", "E3": "独断/主导", "E4": "活力", "E5": "寻欢/刺激", "E6": "积极情绪",
+        "O1": "想象力", "O2": "艺术兴趣", "O3": "情绪感受", "O4": "尝试/冒险", "O5": "理智/求知", "O6": "价值观/包容",
+        "A1": "信任", "A2": "坦诚/道德", "A3": "利他", "A4": "顺从/合作", "A5": "谦逊", "A6": "同理心",
+        "C1": "胜任力/效能", "C2": "条理性", "C3": "尽职/责任", "C4": "成就导向", "C5": "自律", "C6": "审慎/思考"
+    };
+
+    const domainNames = {
+        "N": "神经质 (Neuroticism) - 情绪稳定性",
+        "E": "外向性 (Extraversion) - 能量来源",
+        "O": "开放性 (Openness) - 认知风格",
+        "A": "宜人性 (Agreeableness) - 人际导向",
+        "C": "尽责性 (Conscientiousness) - 工作方式"
+    };
+
+    // --- 新增：专家解读数据库 ---
+    const expertInterpretations = {
+        "N": {
+            low: {
+                title: "⛰️ 情绪的定海神针 (高稳定性)",
+                text: "您的情绪雷达具有极高的阈值，这意味着生活中的压力、挫折和危机很难撼动您的心态。您在他人眼中从容不迫、甚至有点'钝感'。",
+                advice: "您天生适合高压环境（如急诊、交易员、危机公关）。但请注意，因您很难体验到他人的焦虑，有时可能会被误认为缺乏同情心。尝试在倾听时多问一句：'这件事让你感觉很糟糕，是吗？'"
+            },
+            mid: {
+                title: "⚖️ 情绪反应适中",
+                text: "您的情绪系统在大部分时候保持平衡。您能感知到压力和焦虑，但通常有能力进行自我调节，不会长时间陷入其中。",
+                advice: "这是极具适应性的状态。重点关注那些触发您波动的具体情境（Trigger），记录下来并针对性地建立缓冲区。"
+            },
+            high: {
+                title: "⚡ 高敏感的警哨者",
+                text: "您拥有敏锐的情绪雷达，对周围的风险、负面信息感知力极强。这并非软弱，而是您的大脑在时刻进行'危机预警'。",
+                advice: "不要试图'消除'焦虑，而是利用它。您适合从事风险控制、质量检测或艺术创作。行动建议：每天安排'独处排毒'时间，并练习将焦虑转化为具体的行动计划（如列清单）。"
+            }
+        },
+        "E": {
+            low: {
+                title: "🔋 深度思考的独行者 (偏内向)",
+                text: "社交活动对您来说是'耗电'而非'充电'。您倾向于拥有少数但深度的关系，比起嘈杂的聚会，独立工作让您更自在。",
+                advice: "拥抱您的深度优势。您适合需要长时间专注的领域（研发、写作）。在职场中，学会'间歇性外向'——在关键会议上集中释放能量，然后毫无愧疚地躲起来回血。"
+            },
+            mid: {
+                title: "🤝 灵活的两栖者",
+                text: "您在独处和社交之间切换自如。既不完全依赖热闹，也不会因长时间孤独而感到恐慌。",
+                advice: "利用您的灵活性，充当团队中内向者与外向者之间的'翻译官'。但要警惕'平庸陷阱'，确保您有自己鲜明的个人品牌。"
+            },
+            high: {
+                title: "🌟 能量爆棚的发光体 (偏外向)",
+                text: "您从与人互动中获取能量。您热情、主动，喜欢成为注意力的焦点，难以忍受单调乏味的独处。",
+                advice: "您的舞台在人群中（销售、公关、管理）。但请小心'过度承诺'和'虽然在听但没听进去'。练习在表达之前先停顿3秒，这将让您的魅力更具分量。"
+            }
+        },
+        "O": {
+            low: {
+                title: "🛡️ 务实的守护者",
+                text: "您看重传统、事实和既定流程。比起异想天开的抽象概念，您更相信看得见、摸得着的现实经验。",
+                advice: "您是执行层面的基石。在充满不确定性的时代，您的稳定性至关重要。建议与高开放性的人搭档，您负责落地，他们负责脑洞。"
+            },
+            mid: {
+                title: "🌉 现实与理想的桥梁",
+                text: "您既不墨守成规，也不脱离实际。您愿意尝试新事物，但前提是它必须通过您的实用性检验。",
+                advice: "您非常适合做产品经理或中层管理，将抽象战略转化为具体步骤是您的核心天赋。"
+            },
+            high: {
+                title: "🚀 探索边界的先锋",
+                text: "您对新奇经验、抽象理论和美学有着永不满足的渴望。您思维发散，总是能看到别人看不到的连接点。",
+                advice: "常规工作会杀死您。去寻找需要战略眼光、创意和跨学科整合的角色。但务必给自己找一位'尽责性高'的搭档，以确保您的天才想法能够落地。"
+            }
+        },
+        "A": {
+            low: {
+                title: "⚔️ 理性的挑战者",
+                text: "您相信竞争优于合作，怀疑优于盲信。您说话直率，不怕冲突，看重'正确'胜过'人情'。",
+                advice: "您是天生的谈判专家和审计员。但请注意，由于缺乏'社会润滑剂'，您的晋升之路可能会因人际摩擦受阻。学习'三明治沟通法'对您至关重要。"
+            },
+            mid: {
+                title: "🤝 刚柔并济",
+                text: "您通常友善合作，但也有自己的底线。您不会无缘无故地攻击人，也不会任人唯亲。",
+                advice: "保持这种平衡。在团队中，通过明确的规则来设定边界，既保护自己由于保护他人。"
+            },
+            high: {
+                title: "❤ 温暖的利他者",
+                text: "您富有同情心，极度看重和谐的人际关系。您倾向于信任他人，甚至为了避免冲突而牺牲自己的利益。",
+                advice: "您是团队的粘合剂，适合HR、客服或教育。最大的风险是'讨好型人格'。请练习说'不'，要知道，拒绝别人的请求并不代表您是个坏人。"
+            }
+        },
+        "C": {
+            low: {
+                title: "🎨 随性的即兴者",
+                text: "您喜欢灵活、自发的生活方式。讨厌死板的计划和最后期限，这也导致您由于条理不清而容易分心。",
+                advice: "不要试图把自己变成机器人。利用您对突发状况的快速适应力（如现场调度、创意急救）。针对拖延症，使用'5分钟起步法'骗过大脑开始行动。"
+            },
+            mid: {
+                title: "📋 靠谱的执行者",
+                text: "您有基本的自律能力，能够按时完成任务，但偶尔也会给自己放个假，不会过于强迫。",
+                advice: "这是最可持续的状态。利用数码工具（Todoist/日历）来辅助您的记忆，释放大脑算力用于思考。"
+            },
+            high: {
+                title: "🏆 追求卓越的完美主义者",
+                text: "您极度自律、条理清晰，对自己和他人都有极高的标准。对您来说，任务不仅要完成，还要完美。",
+                advice: "您是顶尖专业人士的苗子。但警惕'分析瘫痪'和'过劳'。学会'完成好过完美'（Done is better than perfect）。尝试故意犯一些小错，您会发现天并不会塌下来。"
+            }
+        }
+    };
+
+    // --- 核心逻辑 ---
+    let currentQuestionIndex = 0;
+    let responses = {}; 
+
+    // Load responses
+    const saved = localStorage.getItem('ipip120_expert_responses');
+    if(saved) responses = JSON.parse(saved);
+
+    const container = document.getElementById('question-container');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const progressFill = document.getElementById('progress-fill');
+    const progressText = document.getElementById('progress-text');
+
+    function init() {
+        let firstUnanswered = 0;
+        for(let i=0; i<questions.length; i++) {
+            if(!responses[questions[i].id]) {
+                firstUnanswered = i;
+                break;
+            }
+        }
+        currentQuestionIndex = firstUnanswered;
+        if (Object.keys(responses).length === questions.length) currentQuestionIndex = 0;
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        prevBtn.disabled = currentQuestionIndex === 0;
+        
+        const filledCount = Object.keys(responses).length;
+        const pct = (filledCount / questions.length) * 100;
+        progressFill.style.width = pct + "%";
+        progressText.innerText = `进度: ${filledCount} / ${questions.length}`;
+
+        container.innerHTML = "";
+        const q = questions[currentQuestionIndex];
+        const val = responses[q.id] || null;
+
+        const card = document.createElement('div');
+        card.className = "question-card active";
+        
+        let facetName = facetNames[q.facet];
+        let domainName = domainNames[q.domain].split(' ')[0];
+        
+        let html = `
+            <div class="q-category">${domainName} • ${facetName} (${currentQuestionIndex + 1}/120)</div>
+            <div class="q-text">${q.text}</div>
+            <div class="options">
+        `;
+        
+        const labels = ["非常不符合", "比较不符合", "中立", "比较符合", "非常符合"];
+        
+        for(let i=1; i<=5; i++) {
+            const isChecked = val == i ? "checked" : "";
+            const isSelectedClass = val == i ? "background: #e0e7ff; border-color: var(--primary);" : "";
+            html += `
+                <label class="radio-label" style="${isSelectedClass}" data-val="${i}">
+                    <input type="radio" name="q${q.id}" value="${i}" ${isChecked} onchange="handleInput(${q.id}, ${i})">
+                    <span>${labels[i-1]}</span>
+                </label>
+            `;
+        }
+        html += `</div>`;
+        card.innerHTML = html;
+        container.appendChild(card);
+
+        nextBtn.disabled = !responses[q.id];
+        nextBtn.innerText = (currentQuestionIndex === questions.length - 1) ? "生成深度报告" : "下一题";
+    }
+
+    window.handleInput = function(qId, value) {
+        responses[qId] = value;
+        localStorage.setItem('ipip120_expert_responses', JSON.stringify(responses));
+        renderQuestion(); 
+        setTimeout(() => {
+            if(currentQuestionIndex < questions.length - 1) {
+                nextQuestion();
+            } else {
+                 renderQuestion(); 
+            }
+        }, 250);
+    }
+
+    window.nextQuestion = function() {
+        if(currentQuestionIndex < questions.length - 1) {
+            currentQuestionIndex++;
+            renderQuestion();
+        } else {
+            generateReport();
+        }
+    }
+
+    window.prevQuestion = function() {
+        if(currentQuestionIndex > 0) {
+            currentQuestionIndex--;
+            renderQuestion();
+        }
+    }
+
+    // 全局变量用于保存最终得分
+    let finalDomainScores;
+    let finalFacetScores;
+    
+    // --- 报告生成逻辑 (更新版) ---
+    function generateReport() {
+        // Calculate scores
+        let facetScores = {}; 
+        let domainScores = { N:0, E:0, O:0, A:0, C:0 };
+        let domainCounts = { N:0, E:0, O:0, A:0, C:0 };
+
+        for(let key in facetNames) {
+            facetScores[key] = {sum:0, count:0};
+        }
+
+        questions.forEach(q => {
+            let rawVal = parseInt(responses[q.id] || 3);
+            let finalVal = (q.dir === "-") ? (6 - rawVal) : rawVal;
+            
+            facetScores[q.facet].sum += finalVal;
+            facetScores[q.facet].count += 1;
+            domainScores[q.domain] += finalVal;
+            domainCounts[q.domain] += 1;
+        });
+
+        // Convert to 0-100 scale
+        finalFacetScores = {};
+        for(let f in facetScores) {
+            let avg = facetScores[f].sum / facetScores[f].count;
+            finalFacetScores[f] = Math.round((avg - 1) * 25);
+        }
+
+        finalDomainScores = {};
+        for(let d in domainScores) {
+            let avg = domainScores[d] / domainCounts[d];
+            finalDomainScores[d] = Math.round((avg - 1) * 25);
+        }
+
+        // Render UI
+        document.getElementById('quiz-app').style.display = 'none';
+        document.getElementById('report').style.display = 'block';
+        document.getElementById('report-date').innerText = new Date().toLocaleDateString();
+
+        renderChart(finalDomainScores);
+        renderDetails(finalDomainScores, finalFacetScores);
+    }
+
+    // 全局雷达图实例变量
+    let radarChartInstance;
+    
+    function renderChart(scores) {
+        const ctx = document.getElementById('radarChart').getContext('2d');
+        radarChartInstance = new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: ['神经质 (N)', '外向性 (E)', '开放性 (O)', '宜人性 (A)', '尽责性 (C)'],
+                datasets: [{
+                    label: '人格维度得分 (0-100)',
+                    data: [scores.N, scores.E, scores.O, scores.A, scores.C],
+                    fill: true,
+                    backgroundColor: 'rgba(79, 70, 229, 0.2)',
+                    borderColor: 'rgb(79, 70, 229)',
+                    pointBackgroundColor: 'rgb(79, 70, 229)',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: 'rgb(79, 70, 229)'
+                }]
+            },
+            options: {
+                elements: { line: { borderWidth: 3 } },
+                scales: {
+                    r: {
+                        angleLines: { display: true },
+                        suggestedMin: 0,
+                        suggestedMax: 100,
+                        ticks: { stepSize: 20 }
+                    }
+                },
+                maintainAspectRatio: false
+            }
+        });
+    }
+
+    function renderDetails(dScores, fScores) {
+        const container = document.getElementById('detailed-scores');
+        const domains = ['N', 'E', 'O', 'A', 'C'];
+        
+        let html = '';
+        
+        domains.forEach(dCode => {
+            let score = dScores[dCode];
+            
+            // 获取专家解读
+            let insightKey = "mid";
+            if (score <= 45) insightKey = "low";
+            if (score >= 56) insightKey = "high";
+            
+            const insight = expertInterpretations[dCode][insightKey];
+            
+            // 颜色主题
+            let themeColor = score > 55 ? 'var(--primary)' : (score < 45 ? '#64748b' : '#0ea5e9');
+
+            html += `
+                <div class="score-card">
+                    <div class="domain-header">
+                        <h2>${domainNames[dCode]}</h2>
+                        <span class="score-badge" style="background:${themeColor}">总分: ${score}</span>
+                    </div>
+
+                    <!-- 插入专家解读模块 -->
+                    <div class="expert-insight">
+                        <span class="insight-title">${insight.title}</span>
+                        <p class="insight-text">${insight.text}</p>
+                        <div class="insight-advice">💡 专家建议：${insight.advice}</div>
+                    </div>
+
+                    <div class="facet-grid">
+            `;
+            
+            for(let fCode in facetNames) {
+                if(fCode.startsWith(dCode)) {
+                    let fScore = fScores[fCode];
+                    let barColor = fScore > 60 ? '#f59e0b' : (fScore < 40 ? '#3b82f6' : '#94a3b8');
+                    
+                    html += `
+                        <div class="facet-item">
+                            <div style="margin-bottom:5px; color:#64748b; font-size:0.8em;">${facetNames[fCode]}水平 (${fCode})</div>
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <div class="bar-bg">
+                                    <div class="bar-fill" style="width:${fScore}%; background:${barColor};"></div>
+                                </div>
+                                <span class="facet-score" style="color:${barColor}">${fScore}</span>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            html += `</div></div>`;
+        });
+        
+        container.innerHTML = html;
+    }
+
+    // 打印前钩子逻辑
+    window.addEventListener('beforeprint', function() {
+        if (radarChartInstance && document.getElementById('radarChart')) {
+            const canvas = document.getElementById('radarChart');
+            const dataUrl = radarChartInstance.toDataURL('image/png');
+            const img = document.createElement('img');
+            img.src = dataUrl;
+            img.style.width = '100%';
+            img.style.height = 'auto';
+            img.style.display = 'block';
+            img.id = 'radarChartImg';
+            canvas.parentNode.replaceChild(img, canvas);
+        }
+    });
+    
+    window.addEventListener('afterprint', function() {
+        if (document.getElementById('radarChartImg') && !document.getElementById('radarChart')) {
+            const img = document.getElementById('radarChartImg');
+            const canvas = document.createElement('canvas');
+            canvas.id = 'radarChart';
+            canvas.width = img.width;
+            canvas.height = img.height;
+            img.parentNode.replaceChild(canvas, img);
+            // 重新渲染图表
+            if (typeof finalDomainScores !== 'undefined') {
+                renderChart(finalDomainScores);
+            }
+        }
+    });
+    
+    init();
+    // --- 新增：专家诊断码生成逻辑 ---
+    function generateExpertToken() {
+        // 1. 收集核心数据
+        const dataPackage = {
+            date: new Date().toISOString(),
+            scores: calculateScoresForToken() // 获取分数对象
+        };
+        
+        // 2. 简单的序列化与编码 (Base64) 用于传输
+        // 实际生产环境可以使用加密，但简单的Base64足够防止一眼看穿，且方便微信发送
+        const jsonString = JSON.stringify(dataPackage);
+        const token = btoa(unescape(encodeURIComponent(jsonString))); 
+        
+        // 3. 展示给用户
+        document.getElementById('service-panel').style.display = 'block';
+        document.getElementById('diagnostic-token').innerText = "RPT-" + token.substring(0, 10) + "..." + token.substring(token.length-10); // 仅做展示效果，实际复制需完整
+        // 为了方便复制，我们将真实token存储在 dataset 中
+        document.getElementById('diagnostic-token').dataset.fullToken = token;
+        document.getElementById('diagnostic-token').innerText = token; // 展示完整token以便复制
+    }
+    
+    function calculateScoresForToken() {
+        // 复用已有的计算逻辑，这里重新快速聚合一下数据
+        let codes = { N:0, E:0, O:0, A:0, C:0 };
+        // 此处简化，实际应该把 30 个子维度的分都放进去
+        // 为了不破坏现有代码结构，我们假设 generateReport 运行时已经计算了分数
+        // 为了代码健壮性，这里建议您在 generateReport 函数里把 finalDomainScores 和 finalFacetScores 设为全局变量
+        // 这里做个简单的防御性编程：
+        return localStorage.getItem('ipip120_expert_responses'); // 直接把用户的原始答题数据传过去最保险！专家端重新计算。
+    }
+    
+    function copyToken() {
+        const tokenText = document.getElementById('diagnostic-token').innerText;
+        navigator.clipboard.writeText(tokenText).then(() => {
+            alert("诊断码已复制！\n请前往微信发送给咨询师以开始深度解读。");
+        });
+    }
+    
+    // Tab 切换支付方式
+    function switchPayment(paymentType) {
+        // 切换按钮状态
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        tabBtns.forEach(btn => btn.classList.remove('active'));
+        
+        if (paymentType === 'wechat') {
+            document.querySelector('.tab-btn.wechat').classList.add('active');
+            // 显示微信支付，隐藏支付宝
+            document.getElementById('wechat-payment').style.display = 'block';
+            document.getElementById('ali-payment').style.display = 'none';
+        } else {
+            document.querySelector('.tab-btn.ali').classList.add('active');
+            // 显示支付宝，隐藏微信支付
+            document.getElementById('wechat-payment').style.display = 'none';
+            document.getElementById('ali-payment').style.display = 'block';
+        }
+    }
+</script>
+</body>
+</html>

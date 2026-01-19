@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+    <title>SelfKnow - 专业人格测评平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f8fafc; /* Slate-50 */
+            color: #334155;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin: 40px 0;
+            color: #1e293b;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+            color: #475569;
+        }
+        
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .product-icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+            color: #0f766e;
+        }
+        
+        .product-title {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        
+        .product-desc {
+            color: #64748b;
+            margin-bottom: 25px;
+            line-height: 1.8;
+        }
+        
+        .product-btn {
+            display: inline-block;
+            padding: 14px 32px;
+            background: #0f766e;
+            color: white;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(15, 118, 110, 0.2);
+        }
+        
+        .product-btn:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
+        }
+        
+        footer {
+            text-align: center;
+            margin: 60px 0 20px;
+            color: #64748b;
+            opacity: 0.9;
+            font-size: 0.9em;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            
+            .product-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .product-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧠 SelfKnow 深度人格测评</h1>
+            <p class="subtitle" style="font-size: 1.3em; color: #0f766e; font-weight: 500; margin: 20px 0;">
+                别处只给你冷冰冰的分数，我们给你<strong style="color: #0f172a;">2000字的人工+AI深度解码报告</strong>。
+            </p>
+            <p class="subtitle" style="font-size: 1.1em; color: #475569; margin: 10px 0;">
+                拒绝算法黑箱。每一份报告都由<strong style="color: #0f766e;">成都本地职场顾问</strong>复核。
+            </p>
+            <p class="subtitle" style="font-size: 1.2em; color: #0f172a; font-weight: 600; margin: 20px 0;">
+                一杯奶茶钱，换一份受用 3 年的职场说明书。
+            </p>
+        </header>
+        
+        <!-- 信任背书模块 -->
+        <div style="text-align: center; margin: 30px 0; padding: 15px; background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);">
+            <p style="font-size: 1.1em; color: #0f766e; font-weight: 500;">
+                🚀 已累计服务 <strong style="color: #0f172a;">324</strong> 位求职者 | ⭐️ 平均满意度 <strong style="color: #0f172a;">4.9/5.0</strong>
+            </p>
+        </div>
+        
+        <div class="product-grid">
+            <div class="product-card">
+                <div class="product-icon">🧩</div>
+                <h2 class="product-title">IPIP-NEO 大五人格</h2>
+                <p class="product-desc">全面的人格体检，探索你的情绪稳定性、外向性、开放性、宜人性和尽责性。</p>
+                <a href="apps/bigfive/index.html" class="product-btn">开始测评</a>
+            </div>
+            
+            <div class="product-card">
+                <div class="product-icon">🚀</div>
+                <h2 class="product-title">DeepScan 优势雷达</h2>
+                <p class="product-desc">精准定位你的职场天赋，挖掘你的核心竞争力，助力职业发展。</p>
+                <a href="apps/deepscan/index.html" class="product-btn">开始测评</a>
+            </div>
+            
+            <div class="product-card">
+                <div class="product-icon">⚖️</div>
+                <h2 class="product-title">PAS-4T 行为倾向</h2>
+                <p class="product-desc">深入分析你的行为模式和执行力，揭示你的工作风格和效率提升空间。</p>
+                <a href="apps/pas4t/index.html" class="product-btn">开始测评</a>
+            </div>
+        </div>
+        
+        <!-- 报告预览区域 -->
+        <div style="margin: 60px 0; padding: 30px; background: white; border-radius: 15px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+            <h2 style="text-align: center; font-size: 2em; color: #0f172a; margin-bottom: 30px;">看看报告长什么样？</h2>
+            <div style="max-height: 400px; overflow-y: auto; padding: 20px; background: #f8fafc; border-radius: 10px; line-height: 1.8; font-size: 1.1em; color: #475569;">
+                <p style="margin-bottom: 20px; font-weight: 500; color: #0f766e;">你的职场核心优势分析：</p>
+                <p style="margin-bottom: 20px;">根据你的高尽责性(C=89)和开放体验(O=76)得分，我们发现你在以下三个领域具有显著优势：</p>
+                <ol style="margin-left: 20px; margin-bottom: 20px;">
+                    <li style="margin-bottom: 15px;">项目管理与执行能力：你的高度责任感和条理性使你能够高效完成复杂项目，尤其在需要严格执行计划和监控进度的场景中表现出色。</li>
+                    <li style="margin-bottom: 15px;">创新解决问题能力：你对新思想和新方法持开放态度，同时具备将创意落地的执行能力，是团队中连接创新与实践的关键人物。</li>
+                    <li style="margin-bottom: 15px;">学习与适应能力：你愿意探索新领域，同时能够系统地吸收新知识，这种能力使你在快速变化的职场环境中保持竞争力。</li>
+                </ol>
+                <p style="margin-bottom: 20px; font-weight: 500; color: #0f766e;">职业发展建议：</p>
+                <p style="margin-bottom: 20px;">基于你的人格特质和优势组合，我们建议你考虑以下职业方向：</p>
+                <ul style="margin-left: 20px; margin-bottom: 20px;">
+                    <li style="margin-bottom: 15px;"><strong>产品经理</strong>：你的高尽责性确保产品规划的系统性，高开放性帮助你理解用户需求和市场趋势。</li>
+                    <li style="margin-bottom: 15px;"><strong>项目负责人</strong>：你的执行能力和责任感使你能够带领团队高效完成目标。</li>
+                    <li style="margin-bottom: 15px;"><strong>战略分析师</strong>：你的学习能力和开放心态使你能够把握行业发展方向，为企业提供有价值的战略建议。</li>
+                </ul>
+                <p style="margin-bottom: 20px;">在工作中，你需要注意的是：</p>
+                <p style="margin-bottom: 20px;">由于你的高尽责性，你可能会过度关注细节而忽略整体战略。建议你定期从日常工作中抽身，思考项目的长远目标和价值。</p>
+                <div style="margin: 30px 0; padding: 20px; background: linear-gradient(to right, rgba(15, 118, 110, 0.1), rgba(15, 118, 110, 0.05)); border-left: 4px solid #0f766e; border-radius: 5px;">
+                    <p style="font-weight: 500; color: #0f766e; margin-bottom: 10px;">专家点评：</p>
+                    <p>这位用户的人格特质组合非常适合需要平衡创新与执行的职业角色。高尽责性和高开放性的结合在现代职场中非常有价值，建议用户充分发挥这一优势，同时注意避免过度追求完美的倾向。</p>
+                </div>
+                <p style="margin-bottom: 20px;">你的情感模式分析：</p>
+                <p style="margin-bottom: 20px;">在人际关系中，你倾向于：</p>
+                <div style="position: relative; margin-bottom: 20px;">
+                    <p style="filter: blur(3px);">对他人保持较高的期望，同时愿意为关系付出努力。你重视诚实和透明度，在与人交往时通常较为直接和真诚。你的情绪稳定性较高，能够在压力下保持冷静，这使你成为可靠的朋友和同事。</p>
+                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(15, 118, 110, 0.9); color: white; padding: 10px 20px; border-radius: 5px; font-weight: 500; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+                        解锁查看完整版
+                    </div>
+                </div>
+                <p style="margin-bottom: 20px;">我们的建议：</p>
+                <div style="position: relative; margin-bottom: 20px;">
+                    <p style="filter: blur(3px);">在人际关系中，你可以尝试更加灵活地调整自己的期望，理解每个人都有不同的表达方式和行为模式。保持你的真诚和直接，但同时学会倾听和理解他人的立场。</p>
+                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(15, 118, 110, 0.9); color: white; padding: 10px 20px; border-radius: 5px; font-weight: 500; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+                        解锁查看完整版
+                    </div>
+                </div>
+                <p style="margin-bottom: 20px;">总结与行动计划：</p>
+                <p style="margin-bottom: 20px;">基于对你的人格特质的全面分析，我们为你制定了以下三个月的发展计划：</p>
+                <div style="position: relative; margin-bottom: 20px;">
+                    <ol style="margin-left: 20px; filter: blur(3px);">
+                        <li style="margin-bottom: 10px;">第一周：反思你的职业目标，明确你希望在未来1-3年内达成的成就。</li>
+                        <li style="margin-bottom: 10px;">第二至四周：选择一个你感兴趣的新领域，开始系统学习相关知识。</li>
+                        <li style="margin-bottom: 10px;">第五至八周：寻找一个可以应用你的创新解决问题能力的项目机会，主动承担更多责任。</li>
+                        <li style="margin-bottom: 10px;">第九至十二周：回顾你的进展，调整你的计划，并寻求反馈以进一步改进。</li>
+                    </ol>
+                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(15, 118, 110, 0.9); color: white; padding: 10px 20px; border-radius: 5px; font-weight: 500; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+                        解锁查看完整版
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>&copy; 2026 SelfKnow 专业人格测评平台 | 用科学方法，探索真实自我</p>
+        </footer>
+    </div>
+</body>
+</html>

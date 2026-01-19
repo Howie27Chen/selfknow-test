@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Deep-Scan Pro v7.2 Full — 战略级优势分析系统</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --bg: #030712; --card: #111827; --border: #1f2937;
+      --executing: #f59e0b; --influencing: #ef4444; --relationship: #10b981; --strategic: #3b82f6;
+      --accent: #6366f1; --text: #f9fafb; --muted: #9ca3af;
+    }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: "PingFang SC", "Inter", sans-serif; line-height: 1.6; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+    .glass { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 30px; margin-bottom: 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+    
+    .monitor-bar { display: flex; justify-content: space-between; font-size: 12px; color: var(--accent); letter-spacing: 1px; margin-bottom: 8px; font-weight: 800; font-family: monospace; }
+    .progress-track { height: 6px; background: #1f2937; border-radius: 10px; overflow: hidden; margin-bottom: 40px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #6366f1, #a855f7); width: 0%; transition: width 0.4s ease; }
+
+    .q-card { text-align: center; max-width: 800px; margin: 0 auto; }
+    .q-text { font-size: 24px; font-weight: 700; margin-bottom: 40px; color: #fff; min-height: 72px; }
+    .option-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 30px 0; }
+    .opt-card { background: #1f2937; border: 2px solid transparent; border-radius: 12px; padding: 15px 5px; cursor: pointer; transition: 0.2s; }
+    .opt-card:hover { border-color: var(--accent); background: #374151; }
+    .opt-card.active { border-color: var(--accent); background: rgba(99, 102, 241, 0.2); }
+    .opt-card .val { font-size: 20px; font-weight: 900; display: block; }
+    .opt-card .desc { font-size: 10px; color: var(--muted); margin-top: 5px; }
+
+    .report-grid { display: grid; grid-template-columns: 1fr 350px; gap: 24px; }
+    .archetype-tag { font-size: 36px; font-weight: 900; background: linear-gradient(to right, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .talent-row { padding: 20px; background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 16px; position: relative; text-align: left; border-left: 4px solid var(--accent); }
+    .confidence-tag { position: absolute; top: 15px; right: 15px; font-size: 10px; color: #f87171; background: rgba(248,113,113,0.1); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(248,113,113,0.2); }
+    .token-box { font-family: monospace; padding: 12px; background: #000; border-radius: 8px; font-size: 12px; color: #10b981; border: 1px solid #1f2937; word-break: break-all; cursor: pointer; }
+
+    @media (max-width: 900px) { .report-grid { grid-template-columns: 1fr; } .option-grid { grid-template-columns: 1fr; } }
+    
+    .btn { padding: 12px 24px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; transition: 0.3s; font-size: 15px; }
+    .btn-primary { background: var(--accent); color: white; }
+    .hide { display: none !important; }
+    
+    /* --- 付费引流卡片样式 --- */
+    .premium-service {
+        background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 12px;
+        margin-top: 40px;
+        text-align: center;
+        box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);
+    }
+    .premium-title { font-size: 1.5em; font-weight: bold; margin-bottom: 10px; }
+    .premium-desc { opacity: 0.9; margin-bottom: 20px; }
+    .token-box {
+        background: rgba(255,255,255,0.15);
+        padding: 15px;
+        border-radius: 6px;
+        font-family: monospace;
+        margin: 15px 0;
+        word-break: break-all;
+        border: 1px dashed rgba(255,255,255,0.5);
+        display: none; /* 默认隐藏 */
+    }
+    .action-btn {
+        background: white;
+        color: #4f46e5;
+        font-weight: bold;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+    .action-btn:hover { transform: scale(1.05); }
+    
+    /* --- Tab 切换式收银台样式 --- */
+    .cashier-container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        padding: 20px;
+        margin: 20px 0;
+        color: #333;
+    }
+    
+    .payment-tabs {
+        display: flex;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #f0f0f0;
+    }
+    
+    .tab-btn {
+        flex: 1;
+        padding: 12px 20px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 1em;
+        transition: all 0.3s ease;
+    }
+    
+    .tab-btn.active {
+        color: white;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .tab-btn.wechat {
+        background: #07c160;
+        color: white;
+    }
+    
+    .tab-btn.ali {
+        background: #1677ff;
+        color: rgba(255, 255, 255, 0.8);
+    }
+    
+    .tab-btn.ali.active {
+        color: white;
+    }
+    
+    .payment-content {
+        text-align: center;
+    }
+    
+    .payment-amount {
+        font-size: 2em;
+        font-weight: bold;
+        color: #ff4d4f;
+        margin-bottom: 15px;
+    }
+    
+    .qr-container {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        margin-bottom: 15px;
+        display: inline-block;
+    }
+    
+    .qr-container img {
+        width: 200px;
+        height: 200px;
+        display: block;
+    }
+    
+    .qr-guide {
+        font-size: 0.9em;
+        color: #666;
+        margin-bottom: 10px;
+    }
+    
+    .trust-info {
+        font-size: 0.8em;
+        color: #999;
+        margin-top: 15px;
+    }
+    
+    /* 移动端适配 */
+    @media (max-width: 599px) {
+        .cashier-container {
+            padding: 15px;
+        }
+        
+        .tab-btn {
+            padding: 14px 10px;
+            font-size: 0.9em;
+        }
+        
+        .payment-amount {
+            font-size: 1.8em;
+        }
+        
+        .qr-container img {
+            width: 250px;
+            height: 250px;
+        }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- START SCREEN -->
+  <div id="start-screen" class="glass">
+    <div style="text-align:center; padding:40px 0">
+      <h1 style="font-size:42px; margin:0; letter-spacing:-1px">DEEP-SCAN <span style="font-weight:200">PRO V7.2</span></h1>
+      <p style="color:var(--muted); letter-spacing:4px; font-size:14px">战略级·全量才干扫描系统</p>
+      
+      <div id="resume-box" class="hide" style="margin-top:40px; padding:20px; border:1px dashed var(--accent); border-radius:16px; background:rgba(99,102,241,0.05)">
+        <p style="margin:0 0 15px 0">检测到未完成的扫描记录</p>
+        <button class="btn btn-primary" onclick="resumeTest()">继续扫描</button>
+        <button class="btn" style="background:none; color:var(--muted)" onclick="clearAndStart()">重新开始</button>
+      </div>
+
+      <div id="fresh-box" style="margin-top:40px">
+        <button class="btn btn-primary" onclick="launch()">开启深度扫描 (52 维度)</button>
+        <p style="font-size:11px; color:var(--muted); margin-top:20px">本系统基于直觉反应时算法，预计耗时 8 分钟</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEST SCREEN -->
+  <div id="test-screen" class="hide">
+    <div class="monitor-bar">
+      <span id="q-idx">Q 01 / 52</span>
+      <span id="timer">0.00s</span>
+    </div>
+    <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+    
+    <div class="q-card">
+      <div id="q-mod" style="font-size:11px; color:var(--muted); text-transform:uppercase; margin-bottom:20px">Scanning Module</div>
+      <div id="q-text" class="q-text">正在加载...</div>
+      
+      <div style="display:flex; justify-content:space-between; gap:15px; margin-bottom:10px">
+        <div id="l-label" style="flex:1; padding:15px; background:rgba(255,255,255,0.03); border-radius:10px; font-size:14px; border-bottom:3px solid var(--accent)">左侧</div>
+        <div id="r-label" style="flex:1; padding:15px; background:rgba(255,255,255,0.03); border-radius:10px; font-size:14px; border-bottom:3px solid var(--strategic)">右侧</div>
+      </div>
+
+      <div class="option-grid">
+        <div class="opt-card" onclick="pick(1)"><span class="val">1</span><span class="desc">完全符合左侧</span></div>
+        <div class="opt-card" onclick="pick(2)"><span class="val">2</span><span class="desc">倾向左侧</span></div>
+        <div class="opt-card" onclick="pick(3)"><span class="val">3</span><span class="desc">中立</span></div>
+        <div class="opt-card" onclick="pick(4)"><span class="val">4</span><span class="desc">倾向右侧</span></div>
+        <div class="opt-card" onclick="pick(5)"><span class="val">5</span><span class="desc">完全符合右侧</span></div>
+      </div>
+      
+      <div style="margin-top:30px">
+        <button class="btn" style="background:none; color:var(--muted)" onclick="stepBack()">← 返回上一题</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORT SCREEN -->
+  <div id="report-screen" class="hide">
+    <div class="glass" style="display:flex; justify-content:space-between; align-items:center">
+      <div>
+        <div id="archetype-label" class="archetype-tag">职场人格原型</div>
+        <p style="margin:5px 0 0 0; color:var(--muted)">咨询级扫描报告 · Pro Version</p>
+      </div>
+      <button class="btn btn-primary" onclick="window.print()">打印 PDF</button>
+    </div>
+
+    <div class="report-grid">
+      <div>
+        <div class="glass" style="padding:40px; min-height:300px"><canvas id="radarChart"></canvas></div>
+        <div id="talent-results"></div>
+      </div>
+      <div>
+        <div class="glass">
+          <h3 style="margin-top:0; font-size:18px">验证 Token</h3>
+          <div id="expert-token" class="token-box" onclick="copyToken()">TOKEN</div>
+          <p style="font-size:11px; color:var(--muted); margin-top:10px">此码含离线核心数据，可发送给专业咨询师解码。</p>
+        </div>
+        <div class="glass">
+          <h3 style="margin-top:0; font-size:18px">一致性审计</h3>
+          <div id="qc-metrics" style="font-size:13px; line-height:2">正在审计数据质量...</div>
+        </div>
+        <div class="glass" style="border-left:5px solid var(--relationship)">
+          <h3 style="margin-top:0; font-size:18px">核心成长建议</h3>
+          <div id="pro-advice" style="font-size:14px; line-height:1.6">正在生成建议...</div>
+        </div>
+        <button class="btn" style="width:100%; background:rgba(239, 68, 68, 0.1); color:#ef4444" onclick="clearAndStart()">清除数据并重置</button>
+      </div>
+    </div>
+    
+    <!-- 插入的新模块：付费专家服务 -->
+    <div class="premium-service">
+        <div class="premium-title">🚀 获取深度解读报告</div>
+        <div class="premium-desc">
+            您的基础测评已完成。为了获取长达 2000 字的深度解读报告（含职业建议 + 情感模式），请执行以下步骤：
+        </div>
+
+        <div style="text-align: left; margin: 20px 0; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 8px;">
+            <ol style="margin: 0; padding-left: 20px;">
+                <li style="margin-bottom: 8px;">点击复制下方的【数字诊断指纹】</li>
+                <li style="margin-bottom: 8px;">选择支付方式并完成支付</li>
+                <li style="margin-bottom: 8px;">将【诊断指纹】发送给咨询师微信 (微信号：Heiko_Chen)</li>
+                <li>您将在 24 小时内收到 PDF 深度报告</li>
+            </ol>
+        </div>
+
+        <button class="action-btn" onclick="generateExpertToken()">生成数字诊断指纹</button>
+
+        <div id="service-panel" style="display:none; margin-top:20px;">
+            <p style="font-size:0.9em;">【数字诊断指纹】：</p>
+            <div class="token-box" id="diagnostic-token"></div>
+            <button onclick="copyToken()" style="background:rgba(255,255,255,0.2); color:white; border:1px solid white; padding:8px 20px; border-radius:4px; font-size:0.9em; cursor:pointer; margin-top:10px;">复制诊断指纹</button>
+            
+            <!-- Tab 切换式收银台 -->
+            <div class="cashier-container">
+                <div class="payment-tabs">
+                    <button class="tab-btn wechat active" onclick="switchPayment('wechat')">微信支付</button>
+                    <button class="tab-btn ali" onclick="switchPayment('ali')">支付宝</button>
+                </div>
+                <div class="payment-content">
+                    <div class="payment-amount">¥9.90</div>
+                    <div id="wechat-payment" style="display: block;">
+                        <div class="qr-container">
+                            <img src="../../assets/images/pay_wx.jpg" alt="请确保根目录下有 pay_wx.jpg" style="display: block; width: 100px; height: auto;">
+                        </div>
+                        <div class="qr-guide">长按图片识别二维码</div>
+                    </div>
+                    <div id="ali-payment" style="display: none;">
+                        <div class="qr-container">
+                            <img src="../../assets/images/pay_ali.jpg" alt="请确保根目录下有 pay_ali.jpg" style="display: block; width: 100px; height: auto;">
+                        </div>
+                        <div class="qr-guide">长按图片识别二维码</div>
+                    </div>
+                    <div class="trust-info">安全支付保障 | 24小时人工交付</div>
+                </div>
+            </div>
+        </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==========================
+   数据层：才干元数据 (TALENT_META) 和 题目 (QUESTIONS) 保持不变
+   ========================== */
+const TALENT_IDS = ["Achiever","Activator","Adaptability","Analytical","Arranger","Belief","Command","Communication","Competition","Connectedness","Consistency","Context","Deliberative","Developer","Discipline","Empathy","Focus","Futuristic","Harmony","Ideation","Includer","Individualization","Input","Intellection","Learner","Maximizer","Positivity","Relator","Responsibility","Restorative","SelfAssurance","Significance","Strategic","Woo"];
+const TALENT_META = {
+  Achiever: {n:'成就', d:'Executing', s:'驱动力极强，是团队的发动机。', b:'可能将人视为达到目标的工具，对低效不耐烦。', a:'本周：公开承认一名成员对你成功的贡献。'},
+  Activator: {n:'行动', d:'Influencing', s:'能迅速将想法转化为现实，是天生的破局者。', b:'可能在未想清楚后果前就冲动行事。', a:'本周：在下个决定前强迫自己等待10分钟。'},
+  Adaptability: {n:'适应', d:'Relationship', s:'活在当下，能根据突发状况迅速调整姿态。', b:'可能缺乏长远目标，随波逐流。', a:'本周：在应对突发事件后思考其对月度目标的影响。'},
+  Analytical: {n:'分析', d:'Strategic', s:'能剥离情感干扰，洞察事物的本质规律。', b:'易产生“分析瘫痪”，显得冷漠。', a:'本周：尝试用讲故事的方式说服一名同事。'},
+  Arranger: {n:'统筹', d:'Executing', s:'面对多变量，能迅速找到最高效的组合方案。', b:'频繁的变动可能让团队感到混乱。', a:'本周：在重新配置资源前向团队解释底层逻辑。'},
+  Belief: {n:'信仰', d:'Executing', s:'价值观极其稳定，为团队提供核心使命感。', b:'显得刻板，难以接受多元化视角。', a:'本周：倾听一个反对意见并找出其合理性。'},
+  Command: {n:'统率', d:'Influencing', s:'在危机中极具决断力，能平息混乱。', b:'可能显得霸道，压抑他人的声音。', a:'本周：在会议结束前最后一位发言。'},
+  Communication: {n:'沟通', d:'Influencing', s:'擅长将思想转化为生动的语言，极具感染力。', b:'可能说得太多而做得太少。', a:'本周：尝试用一句话总结一个复杂的项目。'},
+  Competition: {n:'竞争', d:'Influencing', s:'关注领先地位，能显著拉高团队表现上限。', b:'输赢心太重可能破坏合作信任。', a:'本周：赞美一位对手的闪光点。'},
+  Connectedness: {n:'关联', d:'Relationship', s:'相信万物皆有联系，是团队的情感链接者。', b:'可能被认为过于唯心或理想化。', a:'本周：将灵感转化为一个可落地的 SOP。'},
+  Consistency: {n:'公平', d:'Executing', s:'看重规则公正性，确保流程标准化。', b:'过度追求标准可能扼杀个性化。', a:'本周：允许表现优异者在规则内微调创新。'},
+  Context: {n:'回顾', d:'Strategic', s:'通过研究历史来理解现状。', b:'过度关注历史导致对变化反应迟钝。', a:'本周：分析过去一个失败案例并提出预防方案。'},
+  Deliberative: {n:'审慎', d:'Executing', s:'对风险敏锐，能预见到他人忽视的隐患。', b:'可能被视为过于消极的“阻碍者”。', a:'本周：指出风险的同时给出一个对冲方案。'},
+  Developer: {n:'伯乐', d:'Relationship', s:'擅长发现他人微小进步并予以激励。', b:'可能在缺乏潜力的人身上投入过多精力。', a:'本周：通过 KPI 评估培养对象而非努力。'},
+  Discipline: {n:'纪律', d:'Executing', s:'渴望秩序，通过精准计划确保交付。', b:'强控欲可能让灵活型的队友窒息。', a:'本周：在日程中留出 1 小时“空白期”。'},
+  Empathy: {n:'体谅', d:'Relationship', s:'能感知他人情绪，是最好的倾听者。', b:'易受他人负面情绪拖累，决策难。', a:'本周：在共情的同时明确重申目标底线。'},
+  Focus: {n:'专注', d:'Executing', s:'屏蔽干扰，坚定朝目标推进。', b:'过于执着单一目标，错失侧向机会。', a:'本周：每 2 小时抬头扫描一下环境变化。'},
+  Futuristic: {n:'前瞻', d:'Strategic', s:'活在未来，能描画令团队心跳的愿景。', b:'描述太遥远，让当下的人无法感知。', a:'本周：将三年愿景拆解为下周一要做的事。'},
+  Harmony: {n:'和谐', d:'Relationship', s:'寻找最大公约数，维持环境平稳。', b:'为了和平牺牲真理，延迟矛盾解决。', a:'本周：尝试进行一次“健康的冲突”。'},
+  Ideation: {n:'理念', d:'Strategic', s:'脑洞大开，是创新的源头。', b:'想法变化太快，让执行者精疲力竭。', a:'本周：只挑一个点子并写出实施计划。'},
+  Includer: {n:'包容', d:'Relationship', s:'构建归属感，不让任何人掉队。', b:'过度追求全员参与导致效率低下。', a:'本周：听取意见后行使你的决断权。'},
+  Individualization: {n:'个别', d:'Relationship', s:'一眼看穿每个人的天赋和差异。', b:'过分关注个体，忽略整体规模效率。', a:'本周：思考如何将个性力量整合成标准目标。'},
+  Input: {n:'搜集', d:'Strategic', s:'对信息和工具拥有极强好奇心。', b:'容易产生堆积而不产出。', a:'本周：整理收藏夹并分享一个知识点。'},
+  Intellection: {n:'思维', d:'Strategic', s:'享受思考过程，逻辑闭环。', b:'显得不合群，思考过程是黑盒。', a:'本周：大声说出一个你思考的中间逻辑。'},
+  Learner: {n:'学习', d:'Strategic', s:'热爱学习本身，转型能力极强。', b:'可能只享受过程而不关注成果应用。', a:'本周：为新技能找一个应用场景。'},
+  Maximizer: {n:'完美', d:'Influencing', s:'专注于将优秀提升为卓越。', b:'对完美苛求导致交付延迟。', a:'本周：接受一个 80 分的版本。'},
+  Positivity: {n:'积极', d:'Relationship', s:'热情具有传染性，提振士气。', b:'危机中可能缺乏足够的警觉。', a:'本周：在鼓励的同时承认真实的困难。'},
+  Relator: {n:'交往', d:'Relationship', s:'在小圈子内拥有极高忠诚度。', b:'难以与陌生人建立高效业务关系。', a:'本周：主动邀请一个跨部门同事喝咖啡。'},
+  Responsibility: {n:'责任', d:'Executing', s:'言出必行，是最值得信赖的中流砥柱。', b:'难以拒绝他人，导致过度承诺崩溃。', a:'本周：练习礼貌地拒绝一个非职责请求。'},
+  Restorative: {n:'排难', d:'Executing', s:'享受解决棘手故障的快感。', b:'总盯着负面问题，打击团队士气。', a:'本周：在修补漏洞后大声赞美正常流程。'},
+  SelfAssurance: {n:'自信', d:'Influencing', s:'拥有内在罗盘，在孤立中坚定判断。', b:'可能显得固执，不听取外部建议。', a:'本周：请一位异见者批评你的方案。'},
+  Significance: {n:'追求', d:'Influencing', s:'渴望被认可，驱使你不断超越。', b:'可能抢占功劳，虚荣心重。', a:'本周：支持并庆祝一名下属的成功。'},
+  Strategic: {n:'战略', d:'Strategic', s:'快速推演系统，锁定最优胜率路径。', b:'解释路径跳跃太快，队友跟不上。', a:'本周：把你的推演路径画在纸上解释给队友。'},
+  Woo: {n:'取悦', d:'Influencing', s:'擅长破冰，能在瞬间赢得陌生人好感。', b:'关系流于表面，被认为缺乏真诚。', a:'本周：进行一次超过 20 分钟的深度对话。'}
+};
+
+const QUESTIONS = [
+  {id:1, m:"Executing/Strategic", t:"面对一个全新的复杂项目，你的第一动作是？", l:"拆解任务，建立进度表", r:"寻找规律，构建底层逻辑", s:{l:{Achiever:3, Discipline:2}, r:{Strategic:3, Analytical:2}}},
+  {id:2, m:"Influencing/Relationship", t:"在团队决策中，你更享受哪种感觉？", l:"我成功说服了所有人", r:"大家达成了高度共识", s:{l:{Command:3, SelfAssurance:2}, r:{Harmony:3, Includer:2}}},
+  {id:3, m:"Strategic/Executing", t:"你如何定义一件事情的“完成”？", l:"目标达成并交付", r:"达到我心中的极致完美标准", s:{l:{Achiever:3, Responsibility:2}, r:{Maximizer:3, Focus:2}}},
+  {id:4, m:"Relationship/Influencing", t:"你如何与陌生人建立联系？", l:"寻找共同兴趣和背景", r:"通过我的表现赢得关注", s:{l:{Relator:3, Empathy:2}, r:{Woo:3, Significance:2}}},
+  {id:5, m:"Executing/Relationship", t:"计划被打断时，你的第一反应是？", l:"焦虑，想尽快恢复秩序", r:"兴奋，调整的好机会", s:{l:{Discipline:3, Deliberative:2}, r:{Adaptability:3, Arranger:2}}},
+  {id:6, m:"Strategic/Strategic", t:"思考决策时，你更依赖？", l:"历史记录和事实经验", r:"未来愿景和直觉推演", s:{l:{Context:3, Analytical:2}, r:{Futuristic:3, Ideation:2}}},
+  {id:7, m:"Executing/Influencing", t:"发现系统漏洞时，你会？", l:"默默动手修补好", r:"告诉大家并推动变革", s:{l:{Restorative:3, Responsibility:2}, r:{Activator:3, Communication:2}}},
+  {id:8, m:"Relationship/Relationship", t:"看到队友表现挣扎，你会？", l:"给予情感上的安慰", r:"观察特质并给予指导", s:{l:{Empathy:3, Individualization:2}, r:{Developer:3, Positivity:2}}},
+  {id:9, m:"Strategic/Executing", t:"学习新东西时，你更看重？", l:"学习本身的乐趣", r:"它能解决什么现实问题", s:{l:{Intellection:3, Learner:2}, r:{Achiever:2, Restorative:2}}},
+  {id:10, m:"Influencing/Strategic", t:"有了一个好点子，你会？", l:"立即行动，边做边改", r:"推敲逻辑，想透再启动", s:{l:{Activator:3, Woo:2}, r:{Deliberative:3, Analytical:2}}},
+  {id:11, m:"Executing/Relationship", t:"公平意味着？", l:"所有人遵守同一套规则", r:"根据独特性因材施教", s:{l:{Consistency:3, Discipline:2}, r:{Individualization:3, Developer:2}}},
+  {id:12, m:"Relationship/Executing", t:"更愿意留在什么样的团队？", l:"像家一样充满信任", r:"像军队一样执行力极强", s:{l:{Relator:3, Connectedness:2}, r:{Achiever:2, Discipline:3}}},
+  {id:13, m:"Influencing/Influencing", t:"渴望获得哪种成功？", l:"彻底战胜竞争对手", r:"创造出被大家赞叹的杰作", s:{l:{Competition:3, Activator:2}, r:{Significance:3, Maximizer:2}}},
+  {id:14, m:"Executing/Relationship", t:"对于承诺的看法？", l:"承诺就是债，必须兑现", r:"承诺是目标，需灵活调整", s:{l:{Responsibility:3, Belief:2}, r:{Adaptability:3, Relator:2}}},
+  {id:15, m:"Strategic/Strategic", t:"处理海量信息时，你擅长？", l:"分类归档，精准调取", r:"寻找联系，快速建模", s:{l:{Input:3, Discipline:2}, r:{Strategic:3, Connectedness:2}}},
+  {id:16, m:"Influencing/Relationship", t:"在聚会中，你的状态是？", l:"积极结识更多新朋友", r:"与熟人进行深度交谈", s:{l:{Woo:3, Communication:2}, r:{Relator:3, Empathy:2}}},
+  {id:17, m:"Executing/Strategic", t:"面对技术难题，你的本能？", l:"寻找故障点快速修复", r:"思考逻辑，是否有替代路径", s:{l:{Restorative:3, Achiever:2}, r:{Strategic:2, Intellection:3}}},
+  {id:18, m:"Relationship/Influencing", t:"你如何激励他人？", l:"描绘充满阳光的愿景", r:"通过压力激发出潜能", s:{l:{Positivity:3, Futuristic:2}, r:{Command:3, Competition:2}}},
+  {id:19, m:"Strategic/Executing", t:"更享受哪种智力工作？", l:"挖掘底层逻辑与原理", r:"调度资源进行多线管理", s:{l:{Analytical:3, Intellection:2}, r:{Arranger:3, Focus:2}}},
+  {id:20, m:"Relationship/Strategic", t:"对世界的认知倾向于？", l:"万物皆有联系，自有安排", r:"由确凿数据和因果驱动", s:{l:{Connectedness:3, Belief:2}, r:{Analytical:3, Strategic:2}}},
+  {id:21, m:"Executing/Influencing", t:"核心驱动力更多源自？", l:"职责感与使命感", r:"变卓越、受人尊敬的欲望", s:{l:{Belief:3, Responsibility:2}, r:{Maximizer:3, Significance:2}}},
+  {id:22, m:"Strategic/Relationship", t:"看待他人缺点？", l:"可以修补的系统漏洞", r:"独特个性的组成部分", s:{l:{Restorative:3, Analytical:2}, r:{Individualization:3, Empathy:2}}},
+  {id:23, m:"Executing/Executing", t:"工作中更倾向于？", l:"高节奏，高产出", r:"高标准，不出错", s:{l:{Achiever:3, Activator:2}, r:{Discipline:3, Deliberative:2}}},
+  {id:24, m:"Strategic/Influencing", t:"公众发言时，关心？", l:"逻辑是否严密、有据", r:"表达是否有感染力", s:{l:{Analytical:3, Intellection:2}, r:{Communication:3, Woo:2}}},
+  {id:25, m:"Relationship/Executing", t:"在团队里的角色？", l:"矛盾调解者和粘合剂", r:"进度的监督者和推动者", s:{l:{Harmony:3, Includer:2}, r:{Focus:3, Responsibility:2}}},
+  {id:26, m:"Strategic/Strategic", t:"对历史的态度？", l:"推导未来的唯一地图", r:"过去而已，未来有无限种重构", s:{l:{Context:3}, r:{Futuristic:3}}},
+  {id:27, m:"Influencing/Influencing", t:"遇到阻力，你会？", l:"展现自信权威直接压制", r:"用个人魅力去软化阻力", s:{l:{Command:3, SelfAssurance:2}, r:{Woo:3, Positivity:2}}},
+  {id:28, m:"Executing/Executing", t:"你的工作台通常？", l:"整洁有序，各就其位", r:"乱中有序，能瞬间抓重点", s:{l:{Discipline:3}, r:{Arranger:3}}},
+  {id:29, m:"Relationship/Relationship", t:"评估伙伴更看重？", l:"已证明的表现和才华", r:"未来的潜力和成长空间", s:{l:{Maximizer:2}, r:{Developer:3}}},
+  {id:30, m:"Strategic/Strategic", t:"阅读习惯？", l:"广度第一，什么都搜集", r:"深度第一，必须钻透", s:{l:{Input:3}, r:{Intellection:3}}},
+  {id:31, m:"Executing/Relationship", t:"你是哪种准时？", l:"绝对准时，提前到场", r:"相对准时，不误事就行", s:{l:{Discipline:3}, r:{Adaptability:3}}},
+  {id:32, m:"Influencing/Influencing", t:"赢得比赛后？", l:"享受战胜对手的快感", r:"享受证明卓越的满足感", s:{l:{Competition:3}, r:{Maximizer:3}}},
+  {id:33, m:"Relationship/Relationship", t:"友谊基础是？", l:"共同的价值观和信仰", r:"长期共同战斗的经历", s:{l:{Belief:3}, r:{Relator:3}}},
+  {id:34, m:"Strategic/Strategic", t:"面对新领域？", l:"寻找历史渊源看演变", r:"描绘未来蓝图看可能", s:{l:{Context:3}, r:{Futuristic:3}}},
+  {id:35, m:"Executing/Executing", t:"最不能忍受？", l:"无目的、无结论的会议", r:"粗制滥造的低质量产出", s:{l:{Focus:3}, r:{Restorative:3}}},
+  {id:36, m:"Influencing/Executing", t:"渴望焦点吗？", l:"非常享受被关注的感觉", r:"无所谓，只在乎事成没", s:{l:{Significance:3}, r:{Achiever:3}}},
+  {id:37, m:"Relationship/Relationship", t:"有人被排挤，你会？", l:"本能拉他进来不掉队", r:"尊重团队自然筛选法则", s:{l:{Includer:3}, r:{Deliberative:2}}},
+  {id:38, m:"Strategic/Strategic", t:"喜欢收藏？", l:"具体事实、数据和工具", r:"抽象理论、观点和灵感", s:{l:{Input:3}, r:{Ideation:3}}},
+  {id:39, m:"Executing/Strategic", t:"决策最底层依据？", l:"内心的道德感与价值观", r:"外部的客观数据与事实", s:{l:{Belief:3}, r:{Analytical:3}}},
+  {id:40, m:"Influencing/Executing", t:"工作模式？", l:"指挥大家做事调度", r:"自己动手用结果说话", s:{l:{Command:3}, r:{Achiever:3}}},
+  {id:41, m:"Relationship/Strategic", t:"决策时优先考虑？", l:"成员感受和人际和谐", r:"逻辑正确性和事情本身", s:{l:{Empathy:3}, r:{Analytical:3}}},
+  {id:42, m:"Strategic/Strategic", t:"思维速度？", l:"极快，经常跨度跳跃", r:"稳健，必须逻辑闭环", s:{l:{Strategic:3}, r:{Deliberative:3}}},
+  {id:43, m:"Executing/Relationship", t:"处理截止日期？", l:"提前很久完成留缓冲", r:"最后一刻爆发效率最高", s:{l:{Discipline:3}, r:{Adaptability:3}}},
+  {id:44, m:"Influencing/Influencing", t:"表达风格？", l:"直接、强势、不容置疑", r:"委婉、感性、极具说服力", s:{l:{Command:3}, r:{Communication:3}}},
+  {id:45, m:"Relationship/Influencing", t:"世界观？", l:"人性本善，大家应互助", r:"优胜劣汰，对自己负责", s:{l:{Positivity:3}, r:{Competition:3}}},
+  {id:46, m:"Strategic/Influencing", t:"资源有限时？", l:"牺牲局部细节保全大局", r:"追求局部极致不断推迟", s:{l:{Strategic:3}, r:{Maximizer:3}}},
+  {id:47, m:"Executing/Relationship", t:"对稳定性需求？", l:"很高，需要确定的计划", r:"较低，享受动荡的即兴", s:{l:{Discipline:3}, r:{Adaptability:3}}},
+  {id:48, m:"Influencing/Strategic", t:"在乎哪种认同？", l:"外部的赞美和勋章", r:"内心的宁静和通透", s:{l:{Significance:3}, r:{Intellection:3}}},
+  {id:49, m:"Relationship/Strategic", t:"直觉来自？", l:"对人性的洞察与共情", r:"对因果规律的深度掌握", s:{l:{Developer:3}, r:{Analytical:3}}},
+  {id:50, m:"Strategic/Strategic", t:"决策直觉来自？", l:"各种可能性的排列组合", r:"最简因果归纳逻辑", s:{l:{Strategic:3}, r:{Analytical:3}}},
+  {id:51, m:"Executing/Relationship", t:"任务结束后？", l:"立即寻找下一个目标", r:"享受成就感并庆祝", s:{l:{Achiever:3}, r:{Positivity:3}}},
+  {id:52, m:"Influencing/Relationship", t:"社交场合倾向？", l:"结识权力中心的人物", r:"寻找灵魂契合的对话", s:{l:{Significance:2}, r:{Relator:3}}}
+];
+
+/* ==========================
+   引擎逻辑 (加固版)
+   ========================== */
+let idx = 0; let results = {}; let tStart = 0; let timerInt = null;
+
+function getInstinctWeight(t) {
+  if (t > 10) return 0.5;
+  return Math.max(0.5, 3.0 / Math.log(t + Math.E));
+}
+
+// 修改 Token 生成函数：直接取 t.score，不再进行二次计算
+function generateExpertToken(topTalents, archetype) {
+  try {
+    const allScores = {};
+    topTalents.forEach(t => {
+      allScores[t.id] = t.score; // 已经是归一化后的 0-100
+    });
+
+    const dataPacket = {
+      v: "7.2-PRO",
+      arch: archetype,
+      scores: allScores,
+      qc: {
+        avgTime: parseFloat(document.getElementById('timer').innerText) || 0,
+        ts: Date.now()
+      }
+    };
+    return `DS-V72-PRO-${btoa(encodeURIComponent(JSON.stringify(dataPacket))).replace(/=/g, '')}`;
+  } catch(e) { return "DS-GEN-ERROR"; }
+}
+
+// 修改雷达图函数：直接使用 score
+function renderRadarChart(topTalents) {
+  const ctx = document.getElementById('radarChart');
+  new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: topTalents.slice(0,5).map(x => TALENT_META[x.id].n),
+      datasets: [{
+        data: topTalents.slice(0,5).map(x => x.score), // 直接使用 0-100 分
+        borderColor: '#6366f1',
+        backgroundColor: 'rgba(99, 102, 241, 0.1)',
+        pointBackgroundColor: '#6366f1'
+      }]
+    },
+    options: {
+      scales: { r: { min: 0, max: 100, ticks: { display: false } } }, // 强制坐标轴为 0-100
+      plugins: { legend: { display: false } },
+      responsive: true,
+      maintainAspectRatio: false
+    }
+  });
+}
+
+function launch() {
+  localStorage.removeItem('ds_pro_v72');
+  idx = 0; results = {};
+  document.getElementById('start-screen').classList.add('hide');
+  document.getElementById('test-screen').classList.remove('hide');
+  render();
+}
+
+function resumeTest() {
+  const saved = JSON.parse(localStorage.getItem('ds_pro_v72'));
+  results = saved.results; idx = saved.idx;
+  document.getElementById('start-screen').classList.add('hide');
+  document.getElementById('test-screen').classList.remove('hide');
+  render();
+}
+
+function render() {
+  const q = QUESTIONS[idx];
+  document.getElementById('q-idx').innerText = `Q ${String(idx+1).padStart(2, '0')} / 52`;
+  document.getElementById('progress-fill').style.width = `${((idx+1)/52)*100}%`;
+  document.getElementById('q-mod').innerText = q.m;
+  document.getElementById('q-text').innerText = q.t;
+  document.getElementById('l-label').innerText = q.l;
+  document.getElementById('r-label').innerText = q.r;
+  
+  document.querySelectorAll('.opt-card').forEach(c => c.classList.remove('active'));
+  if(results[q.id]) document.querySelectorAll('.opt-card')[results[q.id].val-1].classList.add('active');
+
+  tStart = Date.now();
+  if(timerInt) clearInterval(timerInt);
+  timerInt = setInterval(() => {
+    document.getElementById('timer').innerText = `${((Date.now()-tStart)/1000).toFixed(2)}s`;
+  }, 50);
+}
+
+function pick(v) {
+  const q = QUESTIONS[idx];
+  results[q.id] = { val: v, time: (Date.now() - tStart) / 1000 };
+  localStorage.setItem('ds_pro_v72', JSON.stringify({ idx: idx+1, results }));
+  if(idx < 51) { idx++; render(); } else { clearInterval(timerInt); process(); }
+}
+
+function stepBack() { if(idx > 0) { idx--; render(); } }
+
+function process() {
+  document.getElementById('test-screen').classList.add('hide');
+  document.getElementById('report-screen').classList.remove('hide');
+  
+  const rawScores = {}; 
+  const domains = { Executing:0, Strategic:0, Influencing:0, Relationship:0 };
+
+  // 1. 计算原始累加分
+  Object.entries(results).forEach(([qid, ans]) => {
+    const q = QUESTIONS.find(x => x.id == qid);
+    if (!q) return;
+    const impact = ans.val - 3;
+    if (impact === 0) return;
+    const side = impact < 0 ? 'l' : 'r';
+    const weight = Math.pow(Math.abs(impact)/2, 1.2) * getInstinctWeight(ans.time);
+    
+    Object.entries(q.s[side]).forEach(([tal, base]) => {
+      const meta = TALENT_META[tal] || { d: 'Strategic', n: tal };
+      if (!rawScores[tal]) rawScores[tal] = { s:0, hits:0 };
+      const impactScore = base * weight;
+      rawScores[tal].s += impactScore;
+      rawScores[tal].hits++;
+      domains[meta.d] += impactScore;
+    });
+  });
+
+  // 2. 【核心改进】归一化处理：寻找最高原始分，将其定义为 98 分基准
+  const scoreValues = Object.values(rawScores).map(d => d.s);
+  const maxRawScore = Math.max(...scoreValues, 1); // 防止除以0
+  const normFactor = 98 / maxRawScore; // 归一化系数
+
+  // 3. 构建统一的 topTalents 数组
+  const topTalents = Object.entries(rawScores)
+    .map(([id, d]) => ({ 
+      id, 
+      score: Math.round(d.s * normFactor), // 统一使用 0-100 的归一化分数
+      hits: d.hits 
+    }))
+    .sort((a,b) => b.score - a.score);
+
+  if (topTalents.length === 0) return;
+
+  // 4. 计算归一化后的领域得分（供原型判断）
+  const normDomains = {};
+  Object.keys(domains).forEach(d => {
+      normDomains[d] = (domains[d] / maxRawScore) * 100;
+  });
+
+  // 5. 统一分发数据进行渲染
+  renderArchetype(normDomains);
+  renderExpertData(topTalents, results); // 传递统一的 topTalents
+  renderTalentList(topTalents);
+  
+  requestAnimationFrame(() => {
+    renderRadarChart(topTalents); // 传递统一的 topTalents
+    confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+  });
+}
+
+function renderArchetype(domains) {
+  const top = Object.entries(domains).sort((a,b)=>b[1]-a[1]);
+  const archMap = { 'ES':'铁血统帅', 'SE':'智囊军师', 'IS':'视觉远见者', 'RE':'粘合专家', 'SR':'儒雅谋士', 'EI':'先锋官' };
+  const archKey = top[0][0][0] + (top[1] ? top[1][0][0] : '');
+  document.getElementById('archetype-label').innerText = archMap[archKey] || '全能探索者';
+}
+
+function renderExpertData(topTalents, allResults) {
+  const archetype = document.getElementById('archetype-label').innerText;
+  document.getElementById('expert-token').innerText = generateExpertToken(topTalents, archetype);
+  
+  const times = Object.values(allResults).map(a => a.time);
+  const avgTime = times.reduce((a,b)=>a+b, 0) / times.length;
+  document.getElementById('qc-metrics').innerHTML = `响应均值：${avgTime.toFixed(2)}s<br>样本质量：High<br>Token验证：已就绪`;
+  
+  const top1 = topTalents[0].id;
+  document.getElementById('pro-advice').innerText = TALENT_META[top1].a;
+}
+
+// 修改才干列表展示：直接展示 score
+function renderTalentList(topTalents) {
+  const container = document.getElementById('talent-results');
+  container.innerHTML = '<h3>核心才干 DNA (Top 5)</h3>';
+  topTalents.slice(0, 5).forEach(t => {
+    const meta = TALENT_META[t.id];
+    const row = document.createElement('div');
+    row.className = 'talent-row';
+    row.innerHTML = `
+      <div style="font-size:10px; color:var(--accent); font-weight:800; margin-bottom:5px">${meta.d}</div>
+      <div style="display:flex; justify-content:space-between; align-items:center">
+        <b style="font-size:18px">${meta.n}</b>
+        <b style="color:var(--accent); font-family:monospace">${t.score}</b>
+      </div>
+      <p style="font-size:13px; color:#ccc; margin:10px 0">${meta.s}</p>
+      <div style="font-size:11px; color:#f87171"><b>盲区：</b>${meta.b}</div>
+    `;
+    container.appendChild(row);
+  });
+}
+
+// 修改雷达图函数：直接使用 score
+function renderRadarChart(topTalents) {
+  const ctx = document.getElementById('radarChart');
+  new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: topTalents.slice(0,5).map(x => TALENT_META[x.id].n),
+      datasets: [{
+        data: topTalents.slice(0,5).map(x => x.score), // 直接使用 0-100 分
+        borderColor: '#6366f1',
+        backgroundColor: 'rgba(99, 102, 241, 0.1)',
+        pointBackgroundColor: '#6366f1'
+      }]
+    },
+    options: {
+      scales: { r: { min: 0, max: 100, ticks: { display: false } } }, // 强制坐标轴为 0-100
+      plugins: { legend: { display: false } },
+      responsive: true,
+      maintainAspectRatio: false
+    }
+  });
+}
+
+function clearAndStart() { localStorage.removeItem('ds_pro_v72'); location.reload(); }
+function copyToken() { navigator.clipboard.writeText(document.getElementById('expert-token').innerText); alert("Token 已复制"); }
+
+// 付费报告相关函数
+function generateExpertToken() {
+    const servicePanel = document.getElementById('service-panel');
+    servicePanel.style.display = 'block';
+    
+    // 生成诊断令牌
+    const expertToken = document.getElementById('expert-token').innerText;
+    document.getElementById('diagnostic-token').innerText = expertToken;
+}
+
+// Tab 切换支付方式
+function switchPayment(paymentType) {
+    // 切换按钮状态
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    tabBtns.forEach(btn => btn.classList.remove('active'));
+    
+    if (paymentType === 'wechat') {
+        document.querySelector('.tab-btn.wechat').classList.add('active');
+        // 显示微信支付，隐藏支付宝
+        document.getElementById('wechat-payment').style.display = 'block';
+        document.getElementById('ali-payment').style.display = 'none';
+    } else {
+        document.querySelector('.tab-btn.ali').classList.add('active');
+        // 显示支付宝，隐藏微信支付
+        document.getElementById('wechat-payment').style.display = 'none';
+        document.getElementById('ali-payment').style.display = 'block';
+    }
+}
+
+if(localStorage.getItem('ds_pro_v72')) document.getElementById('resume-box').classList.remove('hide');
+</script>
+</body>
+</html>

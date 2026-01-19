@@ -1,0 +1,7 @@
+# 忽略系统文件
+.DS_Store
+
+# 忽略核心商业机密
+admin/
+docs/
+state.json
