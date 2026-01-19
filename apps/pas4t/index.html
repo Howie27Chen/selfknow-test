@@ -294,13 +294,24 @@
         .strategy-card.trap { border-left-color: #ef4444; background: #fef2f2; } /* 红-警示 */
         /* === 打印专用样式 === */
         @media print {
-        body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        .btn, header, #theoryPage, .result-dashboard { display: none !important; }
-        /* 只打印核心报告和图表 */
-        #detailedReport, .chart-container { display: block !important; }
-        .container { box-shadow: none; border: none; width: 100%; max-width: 100%; margin: 0; padding: 0; }
-        h2 { page-break-before: always; } /* 确保报告标题另起一页 */
-}
+            /* 强制白底黑字，节省墨水且清晰 */
+            body { background-color: white !important; color: black !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            
+            /* 隐藏所有不该出现在纸上的元素 */
+            .btn, header, #theoryPage, .result-dashboard, #introPage, .progress-container { display: none !important; }
+            
+            /* 只打印核心报告和图表 */
+            #detailedReport, .chart-container { display: block !important; }
+            
+            /* 优化容器显示 */
+            .container { box-shadow: none; border: none; width: 100%; max-width: 100%; margin: 0; padding: 0; }
+            
+            /* 强制显示雷达图 */
+            #radar-img-placeholder, canvas#radarChart { display: block !important; width: 100%; max-width: 500px; margin: 0 auto; height: auto !important; }
+            
+            /* 确保报告标题另起一页 */
+            h2 { page-break-before: always; }
+        }
     </style>
 </head>
 <body>

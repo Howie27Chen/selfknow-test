@@ -180,6 +180,34 @@
             height: 250px;
         }
     }
+    
+    /* 打印样式 */
+    @media print {
+        /* 强制白底黑字，节省墨水且清晰 */
+        body { background-color: white !important; color: black !important; -webkit-print-color-adjust: exact; }
+        
+        /* 隐藏所有不该出现在纸上的元素 */
+        .btn, .action-btn, .premium-service, #start-screen, #test-screen, .monitor-bar, .glass h3:contains("验证 Token") {
+            display: none !important;
+        }
+    
+        /* 优化容器显示 */
+        .container { width: 100%; max-width: 100%; margin: 0; padding: 0; }
+        .glass {
+            box-shadow: none;
+            border: 1px solid #ddd;
+            background: white;
+            color: black;
+            page-break-inside: avoid; /* 防止卡片被腰斩 */
+        }
+        
+        /* 强制显示雷达图图片 */
+        #radar-img-placeholder { display: block !important; width: 100%; max-width: 500px; margin: 0 auto; }
+        
+        /* 调整文字颜色 */
+        .archetype-tag { color: #4f46e5 !important; -webkit-background-clip: unset !important; -webkit-text-fill-color: initial !important; }
+        .q-text, h1, h2, h3, p { color: #000 !important; }
+    }
   </style>
 </head>
 <body>
@@ -247,7 +275,7 @@
 
     <div class="report-grid">
       <div>
-        <div class="glass" style="padding:40px; min-height:300px"><canvas id="radarChart"></canvas></div>
+        <div class="glass" style="padding:40px; min-height:300px; position:relative;"><canvas id="radarChart"></canvas><img id="radar-img-placeholder" style="display:none; position:absolute; top:0; left:0; width:100%; height:100%; object-fit:contain;"></div>
         <div id="talent-results"></div>
       </div>
       <div>
@@ -284,7 +312,7 @@
             </ol>
         </div>
 
-        <button class="action-btn" onclick="generateExpertToken()">生成数字诊断指纹</button>
+        <button class="action-btn" onclick="showPaymentModal()">生成数字诊断指纹</button>
 
         <div id="service-panel" style="display:none; margin-top:20px;">
             <p style="font-size:0.9em;">【数字诊断指纹】：</p>
@@ -636,11 +664,10 @@ function renderRadarChart(topTalents) {
   });
 }
 
-function clearAndStart() { localStorage.removeItem('ds_pro_v72'); location.reload(); }
-function copyToken() { navigator.clipboard.writeText(document.getElementById('expert-token').innerText); alert("Token 已复制"); }
+function clearAndStart() { localStorage.removeItem('ds_pro_v72'); location.reload(); } function copyToken() { navigator.clipboard.writeText(document.getElementById('expert-token').innerText); alert("Token 已复制"); }
 
 // 付费报告相关函数
-function generateExpertToken() {
+function showPaymentModal() {
     const servicePanel = document.getElementById('service-panel');
     servicePanel.style.display = 'block';
     
@@ -648,6 +675,34 @@ function generateExpertToken() {
     const expertToken = document.getElementById('expert-token').innerText;
     document.getElementById('diagnostic-token').innerText = expertToken;
 }
+
+// 雷达图打印处理
+window.onbeforeprint = function() {
+    const canvas = document.getElementById('radarChart');
+    const imgPlaceholder = document.getElementById('radar-img-placeholder');
+    
+    if (canvas && imgPlaceholder) {
+        // 将canvas转换为图片
+        const dataUrl = canvas.toDataURL('image/png');
+        imgPlaceholder.src = dataUrl;
+        
+        // 隐藏canvas，显示图片
+        canvas.style.display = 'none';
+        imgPlaceholder.style.display = 'block';
+    }
+};
+
+window.onafterprint = function() {
+    const canvas = document.getElementById('radarChart');
+    const imgPlaceholder = document.getElementById('radar-img-placeholder');
+    
+    if (canvas && imgPlaceholder) {
+        // 恢复canvas显示，隐藏图片
+        canvas.style.display = 'block';
+        imgPlaceholder.style.display = 'none';
+        imgPlaceholder.src = '';
+    }
+};
 
 // Tab 切换支付方式
 function switchPayment(paymentType) {

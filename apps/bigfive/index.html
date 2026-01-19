@@ -302,14 +302,24 @@
         }
         /* --- 新增：打印专用样式 --- */
     @media print {
-        body { background-color: white; padding: 0; }
-        .container { max-width: 100%; box-shadow: none; margin: 0; }
-
-        /* 隐藏不需要打印的元素 */
-        .controls, .subtitle, button, .progress-bar-container, #report header h1 { 
-            display: none !important; 
+        /* 强制白底黑字，节省墨水且清晰 */
+        body { background-color: white !important; color: black !important; -webkit-print-color-adjust: exact; padding: 0; }
+        
+        /* 隐藏所有不该出现在纸上的元素 */
+        .btn, .action-btn, .premium-service, #start-screen, #test-screen, .monitor-bar, .glass h3:contains("验证 Token"), .controls, .subtitle, button, .progress-bar-container, #report header h1, .payment-tabs, button.secondary, button[onclick="window.print()"] {
+            display: none !important;
         }
-
+    
+        /* 优化容器显示 */
+        .container { width: 100%; max-width: 100%; margin: 0; padding: 0; box-shadow: none; }
+        .glass, .score-card, .expert-insight {
+            box-shadow: none;
+            border: 1px solid #ddd;
+            background: white;
+            color: black;
+            page-break-inside: avoid; /* 防止卡片被腰斩 */
+        }
+        
         /* 重新设计打印头部 */
         #report::before {
             content: "IPIP-NEO-120 深度人格评估报告 (Expert Edition)";
@@ -320,65 +330,24 @@
             margin-bottom: 20px;
             color: #1e293b;
         }
-
-        /* 强制背景色打印（浏览器默认不打印背景色） */
+        
+        /* 强制显示雷达图 */
+        #radar-img-placeholder, .chart-container, canvas#radarChart {
+            display: block !important; 
+            width: 100%; 
+            max-width: 500px; 
+            margin: 0 auto;
+            height: auto !important;
+        }
+        
+        /* 调整文字颜色 */
+        .archetype-tag { color: #4f46e5 !important; -webkit-background-clip: unset !important; -webkit-text-fill-color: initial !important; }
+        .q-text, h1, h2, h3, p { color: #000 !important; }
+        
+        /* 强制背景色打印 */
         .score-badge, .expert-insight, .bar-fill, .chart-container, canvas {
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
-        }
-
-        /* 避免图表和卡片被分页切断 */
-        .score-card, .expert-insight {
-            break-inside: avoid;
-            page-break-inside: avoid;
-            border: 1px solid #e2e8f0; /* 打印时增加边框增加质感 */
-        }
-
-        /* Canvas 打印修复 */
-        .chart-container {
-            height: 400px !important;
-            width: 100% !important;
-            display: block !important;
-            position: relative !important;
-        }
-        
-        .chart-container canvas {
-            height: 400px !important;
-            width: 100% !important;
-            display: block !important;
-            position: relative !important;
-        }
-        
-        /* 商业区静态化 */
-        .payment-tabs {
-            display: none !important;
-        }
-        
-        #wechat-payment,
-        #ali-payment {
-            display: inline-block !important;
-            width: 45% !important;
-            margin: 0 2.5% !important;
-            vertical-align: top;
-        }
-        
-        #wechat-payment .qr-container,
-        #ali-payment .qr-container {
-            width: 100% !important;
-        }
-        
-        #wechat-payment img,
-        #ali-payment img {
-            width: 100% !important;
-            height: auto !important;
-            max-width: 200px !important;
-        }
-        
-        /* 隐藏不需要打印的按钮 */
-        .action-btn,
-        button.secondary,
-        button[onclick="window.print()"] {
-            display: none !important;
         }
     }
 
